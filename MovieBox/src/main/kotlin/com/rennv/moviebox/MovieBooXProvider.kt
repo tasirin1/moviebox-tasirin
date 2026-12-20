@@ -341,7 +341,7 @@ class MovieBooXProvider : MainAPI() {
             }
             "keyword" -> {
                 val body = JSONObject()
-                    .put("page", page).put("perPage", 20).put("keyword", value)
+                    .put("page", page).put("perPage", 50).put("keyword", value)
                     .toString()
                 subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
             }
@@ -366,7 +366,7 @@ class MovieBooXProvider : MainAPI() {
                 // titles first, the rest keep backend order.
                 val words = when (value) {
                     "Marvel" -> listOf("marvel", "avengers", "spider-man", "iron man", "thor", "hulk", "captain america", "black panther", "doctor strange", "guardians of the galaxy", "ant-man", "deadpool", "wolverine", "x-men")
-                    "DC" -> listOf("batman", "superman", "wonder woman", "aquaman", "the flash", "joker", "justice league", "shazam", "green lantern", "suicide squad")
+                    "DC" -> listOf("batman", "superman", "wonder woman", "aquaman", "the flash", "joker", "justice league", "shazam", "green lantern", "suicide squad", "dc showcase", "batgirl", "supergirl", "the batman", "aquaman and", "black adam", "blue beetle", "peacemaker", "constantine", "watchmen", "doom patrol", "titans", "arrow", "gotham", "krypton", "smallville", "legends of tomorrow", "stargirl", "swamp thing", "harley quinn", "birds of prey", "catwoman", "the penguin", "lanterns", "creature commandos")
                     "Disney" -> listOf("disney", "frozen", "moana", "encanto", "zootopia", "lion king", "aladdin", "mulan", "tangled", "beauty and the beast", "little mermaid", "cinderella", "snow white")
                     "Pixar" -> listOf("pixar", "toy story", "incredibles", "coco", "wall-e", "ratatouille", "finding nemo", "finding dory", "inside out", "monsters, inc", "monsters university", "cars", "brave", "soul", "luca", "elemental")
                     else -> listOf(value.lowercase())
@@ -380,11 +380,11 @@ class MovieBooXProvider : MainAPI() {
             }
             else -> raw
         }
-        val list = sorted.mapNotNull { it.toSearchResponse(onlyType, filterContent = true, strictWestern = strictWestern) }
+        val list = sorted.mapNotNull { it.toSearchResponse(null, filterContent = true, strictWestern = strictWestern) }
 
         if (list.isEmpty() && page == 1) {
             val fb = subjectsOf(dataOf("/wefeed-mobile-bff/tab/ranking-list?tabId=0&categoryType=4809349160627587984&page=1&perPage=30"))
-                .mapNotNull { it.toSearchResponse(onlyType, filterContent = false, strictWestern = false) }
+                .mapNotNull { it.toSearchResponse(null, filterContent = false, strictWestern = false) }
             return newHomePageResponse(listOf(HomePageList(request.name, fb)))
         }
         return newHomePageResponse(listOf(HomePageList(request.name, list)))
