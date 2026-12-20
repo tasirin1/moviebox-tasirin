@@ -402,7 +402,25 @@ class MovieBoxHDProvider : MainAPI() {
                 subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/list", "POST", body))
             }
         }
-        val sorted = if (kind == "list") raw.sortedByDescending { it.optString("releaseDate") } else raw
+        val sorted = when {
+            kind == "list" -> raw.sortedByDescending { it.optString("releaseDate") }
+            kind == "keyword" -> {
+                // Search backend mixes junk/adult titles in; franchise
+                // titles first, the rest keep backend order.
+                val words = when (value) {
+                    "Marvel" -> listOf("marvel", "avengers", "spider-man", "iron man", "thor", "hulk", "captain america", "black panther", "doctor strange", "guardians of the galaxy", "ant-man", "deadpool", "wolverine", "x-men")
+                    "DC" -> listOf("batman", "superman", "wonder woman", "aquaman", "the flash", "joker", "justice league", "shazam", "green lantern", "suicide squad")
+                    "Disney" -> listOf("disney", "frozen", "moana", "encanto", "zootopia", "lion king", "aladdin", "mulan", "tangled", "beauty and the beast", "little mermaid", "cinderella", "snow white")
+                    "Pixar" -> listOf("pixar", "toy story", "incredibles", "coco", "wall-e", "ratatouille", "finding nemo", "finding dory", "inside out", "monsters, inc", "monsters university", "cars", "brave", "soul", "luca", "elemental")
+                    else -> listOf(value.lowercase())
+                }
+                raw.sortedByDescending { item ->
+                    val t = item.optString("title").ifBlank { item.optString("name") }.lowercase()
+                    if (words.any { it in t }) 1 else 0
+                }
+            }
+            else -> raw
+        }
         val list = sorted.mapNotNull { it.toSearchResponse(onlyType, filterContent = true, strictWestern = strictWestern) }
 
         return newHomePageResponse(listOf(HomePageList(request.name, list)))
