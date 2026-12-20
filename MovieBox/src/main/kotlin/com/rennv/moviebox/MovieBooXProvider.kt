@@ -371,9 +371,11 @@ class MovieBooXProvider : MainAPI() {
                     "Pixar" -> listOf("pixar", "toy story", "incredibles", "coco", "wall-e", "ratatouille", "finding nemo", "finding dory", "inside out", "monsters, inc", "monsters university", "cars", "brave", "soul", "luca", "elemental")
                     else -> listOf(value.lowercase())
                 }
-                raw.sortedByDescending { item ->
+                // Only franchise titles: backend search mixes adult
+                // junk into these rows, unsafe if a kid opens it.
+                raw.filter { item ->
                     val t = item.optString("title").ifBlank { item.optString("name") }.lowercase()
-                    if (words.any { it in t }) 1 else 0
+                    words.any { it in t }
                 }
             }
             else -> raw
