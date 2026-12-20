@@ -1,6 +1,7 @@
 package com.rennv.movieboxhd
 
 import android.net.Uri
+import kotlinx.coroutines.delay
 import android.util.Base64
 import com.lagradost.cloudstream3.Actor
 import com.lagradost.cloudstream3.ActorData
@@ -236,6 +237,13 @@ class MovieBoxHDProvider : MainAPI() {
                 // 406 = device soft-ban, 441 = token rejected: rotate identity and retry once.
                 if (response.code in listOf(406, 441)) { banHit = true; break }
                 if (response.code !in listOf(403, 407, 429, 500, 502, 503, 504)) break
+            }
+            // Stale HTTP/2 stream reset: pause and retry the round once.
+            if (round == 0 && (lastError?.contains("reset", true) == true ||
+                    lastError?.contains("closed", true) == true ||
+                    lastError?.contains("timeout", true) == true)) {
+                delay(600)
+                continue
             }
             if (round == 0 && banHit && !bootstrap) {
                 clientInfo = newClientInfo()
