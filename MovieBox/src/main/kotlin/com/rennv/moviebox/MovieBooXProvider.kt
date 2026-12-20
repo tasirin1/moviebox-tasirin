@@ -1,6 +1,7 @@
 package com.rennv.moviebox
 
 import android.net.Uri
+import kotlinx.coroutines.delay
 import android.util.Base64
 import com.lagradost.cloudstream3.Actor
 import com.lagradost.cloudstream3.ActorData
@@ -192,6 +193,10 @@ class MovieBooXProvider : MainAPI() {
         val contentType = if (body != null) "application/json; charset=utf-8" else "application/json"
         var lastError: String? = null
 
+        // Stale HTTP/2 connections get reset by the server
+        // ("stream was reset: NO_ERROR"); one retry pass with a
+        // short pause clears it instead of failing the whole row.
+        for (attempt in 0..1) {
         for (host in HOSTS) {
             val url = host + pathWithQuery
             val ts = System.currentTimeMillis()
@@ -226,6 +231,14 @@ class MovieBooXProvider : MainAPI() {
             }
             lastError = "HTTP ${response.code}: ${(response.body?.string() ?: "").take(200)}"
             if (response.code !in listOf(403, 407, 429, 500, 502, 503, 504)) break
+        }
+        if (attempt == 0 && (lastError?.contains("reset", true) == true ||
+                lastError?.contains("closed", true) == true ||
+                lastError?.contains("timeout", true) == true)) {
+            delay(600)
+            continue
+        }
+        break
         }
         throw Exception("MovieBooX request failed: $lastError")
     }
