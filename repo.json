@@ -1,6 +1,6 @@
 {
   "name": "Rennvol MovieBox Repo",
-  "description": "MovieBox, MovieBoxHD & Dlidix (idlixku.com)",
+  "description": "MovieBox & MovieBoxHD - genre, Marvel/DC/Disney/Pixar rows",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/tasirin1/moviebox/builds/plugins.json"

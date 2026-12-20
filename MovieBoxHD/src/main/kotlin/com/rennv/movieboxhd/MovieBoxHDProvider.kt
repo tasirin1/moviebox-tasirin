@@ -114,12 +114,20 @@ class MovieBoxHDProvider : MainAPI() {
         "list:2" to "Series",
         "ranking:4380734070238626200" to "K-Drama",
         "ranking:5283462032510044280" to "Indo Drama",
-        "ranking:8624142774394406504" to "C-Drama",
         "ranking:8617025562613270856" to "Anime",
         "ranking:5307082080063488480" to "Western",
-        "ranking:5243634416492162328" to "Thai-Drama",
-        "ranking:5692654647810388816" to "J-Drama",
-        "ranking:5166486432344441960" to "Malay Drama",
+        "genre:Horror" to "Horror",
+        "genre:Action" to "Action",
+        "genre:Comedy" to "Comedy",
+        "genre:Romance" to "Romance",
+        "genre:Thriller" to "Thriller",
+        "genre:Sci-Fi" to "Sci-Fi",
+        "genre:Crime" to "Crime",
+        "genre:Fantasy" to "Fantasy",
+        "keyword:Marvel" to "Marvel",
+        "keyword:DC" to "DC",
+        "keyword:Disney" to "Disney",
+        "keyword:Pixar" to "Pixar",
     )
 
     // ---------------------------------------------------------------- signing
@@ -365,6 +373,21 @@ class MovieBoxHDProvider : MainAPI() {
         }
         val strictWestern = kind == "ranking" && value == "5307082080063488480"
         val raw = when (kind) {
+            "genre" -> {
+                val body = JSONObject()
+                    .put("page", page).put("perPage", 20)
+                    .put("channelId", "1")
+                    .put("classify", "All").put("country", "All")
+                    .put("year", "All").put("genre", value).put("sort", "Latest")
+                    .toString()
+                subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/list", "POST", body))
+            }
+            "keyword" -> {
+                val body = JSONObject()
+                    .put("page", page).put("perPage", 20).put("keyword", value)
+                    .toString()
+                subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
+            }
             "ranking" -> subjectsOf(
                 dataOf("/wefeed-mobile-bff/tab/ranking-list?tabId=0&categoryType=$value&page=$page&perPage=20")
             )
