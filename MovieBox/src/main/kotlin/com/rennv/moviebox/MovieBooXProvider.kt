@@ -340,10 +340,14 @@ class MovieBooXProvider : MainAPI() {
                 subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/list", "POST", body))
             }
             "keyword" -> {
-                val body = JSONObject()
-                    .put("page", page).put("perPage", 50).put("keyword", value)
-                    .toString()
-                subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
+                // Backend caps perPage at 20 (HTTP 400 LIMIT_EXCEED);
+                // fetch two pages so the franchise filter has a wide net.
+                (0..1).flatMap { off ->
+                    val body = JSONObject()
+                        .put("page", page + off).put("perPage", 20).put("keyword", value)
+                        .toString()
+                    subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
+                }
             }
             "ranking" -> subjectsOf(
                 dataOf("/wefeed-mobile-bff/tab/ranking-list?tabId=0&categoryType=$value&page=$page&perPage=20")
