@@ -384,7 +384,7 @@ class MovieBoxHDProvider : MainAPI() {
             }
             "keyword" -> {
                 val body = JSONObject()
-                    .put("page", page).put("perPage", 20).put("keyword", value)
+                    .put("page", page).put("perPage", 50).put("keyword", value)
                     .toString()
                 subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
             }
@@ -409,7 +409,7 @@ class MovieBoxHDProvider : MainAPI() {
                 // titles first, the rest keep backend order.
                 val words = when (value) {
                     "Marvel" -> listOf("marvel", "avengers", "spider-man", "iron man", "thor", "hulk", "captain america", "black panther", "doctor strange", "guardians of the galaxy", "ant-man", "deadpool", "wolverine", "x-men")
-                    "DC" -> listOf("batman", "superman", "wonder woman", "aquaman", "the flash", "joker", "justice league", "shazam", "green lantern", "suicide squad")
+                    "DC" -> listOf("batman", "superman", "wonder woman", "aquaman", "the flash", "joker", "justice league", "shazam", "green lantern", "suicide squad", "dc showcase", "batgirl", "supergirl", "black adam", "blue beetle", "peacemaker", "constantine", "watchmen", "doom patrol", "titans", "gotham", "smallville", "stargirl", "harley quinn", "birds of prey", "catwoman", "the penguin")
                     "Disney" -> listOf("disney", "frozen", "moana", "encanto", "zootopia", "lion king", "aladdin", "mulan", "tangled", "beauty and the beast", "little mermaid", "cinderella", "snow white")
                     "Pixar" -> listOf("pixar", "toy story", "incredibles", "coco", "wall-e", "ratatouille", "finding nemo", "finding dory", "inside out", "monsters, inc", "monsters university", "cars", "brave", "soul", "luca", "elemental")
                     else -> listOf(value.lowercase())
@@ -423,7 +423,7 @@ class MovieBoxHDProvider : MainAPI() {
             }
             else -> raw
         }
-        val list = sorted.mapNotNull { it.toSearchResponse(onlyType, filterContent = true, strictWestern = strictWestern) }
+        val list = sorted.mapNotNull { it.toSearchResponse(null, filterContent = true, strictWestern = strictWestern) }
 
         return newHomePageResponse(listOf(HomePageList(request.name, list)))
     }
