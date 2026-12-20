@@ -387,7 +387,7 @@ class MovieBooXProvider : MainAPI() {
         val list = sorted.mapNotNull { it.toSearchResponse(null, filterContent = true, strictWestern = strictWestern) }
 
         if (list.isEmpty() && page == 1) {
-            val fb = subjectsOf(dataOf("/wefeed-mobile-bff/tab/ranking-list?tabId=0&categoryType=4809349160627587984&page=1&perPage=30"))
+            val fb = subjectsOf(dataOf("/wefeed-mobile-bff/tab/ranking-list?tabId=0&categoryType=4809349160627587984&page=1&perPage=20"))
                 .mapNotNull { it.toSearchResponse(null, filterContent = false, strictWestern = false) }
             return newHomePageResponse(listOf(HomePageList(request.name, fb)))
         }
