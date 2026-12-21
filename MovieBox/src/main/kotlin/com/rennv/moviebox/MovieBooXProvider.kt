@@ -339,7 +339,7 @@ class MovieBooXProvider : MainAPI() {
         // marking Indonesian productions as dubs).
         fun hasIndo(node: Any?): Boolean = when (node) {
             is JSONObject -> node.keys().asSequence().any { k ->
-                k != "countryName" && k != "title" && k != "name" && k != "description" && k != "plot" && hasIndo(node.opt(k))
+                k != "dubs" && k != "countryName" && k != "title" && k != "name" && k != "description" && k != "plot" && hasIndo(node.opt(k))
             }
             is JSONArray -> (0 until node.length()).any { hasIndo(node.opt(it)) }
             is String -> Regex("\\bindo(nesia|nesian)?\\b").containsMatchIn(node.lowercase())
