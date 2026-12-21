@@ -611,7 +611,7 @@ class MovieBoxHDProvider : MainAPI() {
         fun dubTag(sid: String) = dubLabels[sid]?.let { " ($it)" } ?: ""
 
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
-            val play = dataOf("/wefeed-mobile-bff/subject-api/play-info?subjectId=$sid&se=$se&ep=$ep") ?: return
+            val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
             val streams = play.optJSONArray("streams")?.objects()
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
             streams.forEach { stream ->

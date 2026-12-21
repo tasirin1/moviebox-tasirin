@@ -559,7 +559,7 @@ class MovieBooXProvider : MainAPI() {
         var found = false
 
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
-            val play = dataOf("/wefeed-mobile-bff/subject-api/play-info?subjectId=$sid&se=$se&ep=$ep") ?: return
+            val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
             val streams = play.optJSONArray("streams")?.objects()
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
             android.util.Log.w("MovieBox", "play-info sid=$sid se=$se ep=$ep streams=${streams.size} keys=${play.keys().asSequence().toList()}")
