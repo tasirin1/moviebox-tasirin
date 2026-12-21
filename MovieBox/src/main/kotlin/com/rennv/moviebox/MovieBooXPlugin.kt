@@ -1,12 +1,57 @@
 package com.rennv.moviebox
 
+import android.app.AlertDialog
+import android.content.Context
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
 import com.lagradost.cloudstream3.plugins.Plugin
-import android.content.Context
 
 @CloudstreamPlugin
 class MovieBooXPlugin : Plugin() {
     override fun load(context: Context) {
+        MovieBooXProvider.appContext = context.applicationContext
         registerMainAPI(MovieBooXProvider())
+    }
+
+    override fun openSettings(context: Context) {
+        MovieBooXProvider.appContext = context.applicationContext
+        val prefs = context.getSharedPreferences("moviebox_tasirin", Context.MODE_PRIVATE)
+        val sections = MovieBooXProvider.SECTIONS
+        val order = prefs.getString("section_order", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
+        val sorted = sections.sortedBy { (key, _) -> order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it } }
+        val hidden = (prefs.getStringSet("section_hidden", emptySet()) ?: emptySet()).toMutableSet()
+        val labels = sorted.map { it.second }.toTypedArray()
+        val checked = sorted.map { it.first !in hidden }.toBooleanArray()
+        AlertDialog.Builder(context)
+            .setTitle("Kategori MovieBox Tasirin")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                if (isChecked) hidden.remove(sorted[which].first) else hidden.add(sorted[which].first)
+            }
+            .setPositiveButton("Simpan") { _, _ ->
+                prefs.edit().putStringSet("section_hidden", hidden).apply()
+            }
+            .setNeutralButton("Atur urutan") { _, _ -> showOrderDialog(context) }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun showOrderDialog(context: Context) {
+        val prefs = context.getSharedPreferences("moviebox_tasirin", Context.MODE_PRIVATE)
+        val sections = MovieBooXProvider.SECTIONS
+        val order = prefs.getString("section_order", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
+        val sorted = sections.sortedBy { (key, _) -> order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it } }
+        AlertDialog.Builder(context)
+            .setTitle("Ketuk kategori untuk pindah ke atas")
+            .setItems(sorted.map { it.second }.toTypedArray()) { _, which ->
+                val keys = sorted.map { it.first }.toMutableList()
+                val picked = keys.removeAt(which)
+                keys.add(0, picked)
+                prefs.edit().putString("section_order", keys.joinToString(",")).apply()
+                showOrderDialog(context)
+            }
+            .setPositiveButton("Selesai", null)
+            .setNegativeButton("Reset") { _, _ ->
+                prefs.edit().remove("section_order").remove("section_hidden").apply()
+            }
+            .show()
     }
 }

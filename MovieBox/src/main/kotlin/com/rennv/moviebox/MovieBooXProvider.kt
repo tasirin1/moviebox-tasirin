@@ -106,6 +106,17 @@ class MovieBooXProvider : MainAPI() {
 
         @Volatile
         private var bearer: String? = null
+
+        @Volatile
+        var appContext: android.content.Context? = null
+
+        val SECTIONS = listOf(
+            "ranking:4809349160627587984" to "Trending",
+            "ranking:5307082080063488480" to "Hollywood",
+            "hororindo:Horror" to "Horor Indonesia",
+            "ranking:8617025562613270856" to "Anime",
+            "genre:Animation" to "Kartun",
+        )
     }
 
     override var name = "MovieBox Tasirin"
@@ -114,13 +125,16 @@ class MovieBooXProvider : MainAPI() {
     override val hasMainPage = true
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
 
-    override val mainPage = mainPageOf(
-        "ranking:4809349160627587984" to "Trending",
-        "ranking:5307082080063488480" to "Hollywood",
-        "hororindo:Horror" to "Horor Indonesia",
-        "ranking:8617025562613270856" to "Anime",
-        "genre:Animation" to "Kartun",
-    )
+    override val mainPage: List<com.lagradost.cloudstream3.MainPageData>
+        get() {
+            val prefs = appContext?.getSharedPreferences("moviebox_tasirin", android.content.Context.MODE_PRIVATE)
+            val order = prefs?.getString("section_order", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
+            val hidden = prefs?.getStringSet("section_hidden", emptySet()) ?: emptySet()
+            val sorted = SECTIONS.sortedBy { (key, _) ->
+                order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
+            }.filter { it.first !in hidden }
+            return mainPageOf(*sorted.toTypedArray())
+        }
 
     // ---------------------------------------------------------------- signing
 
