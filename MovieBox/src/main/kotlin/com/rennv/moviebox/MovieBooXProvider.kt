@@ -100,7 +100,7 @@ class MovieBooXProvider : MainAPI() {
         private var bearer: String? = null
     }
 
-    override var name = "MovieBox"
+    override var name = "MovieBox Tasirin"
     override var mainUrl = HOSTS[0]
     override var lang = "id"
     override val hasMainPage = true
