@@ -567,6 +567,7 @@ class MovieBooXProvider : MainAPI() {
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
             android.util.Log.w("MovieBox", "play-info sid=$sid se=$se ep=$ep streams=${streams.size} keys=${play.keys().asSequence().toList()}")
             streams.forEach { stream ->
+                android.util.Log.w("MovieBox", "stream keys=${stream.keys().asSequence().toList()} url=${stream.optString("url").take(80)}")
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
                 val quality = stream.optString("resolutions")
                     .split(",").firstOrNull()?.trim()?.toIntOrNull() ?: 0

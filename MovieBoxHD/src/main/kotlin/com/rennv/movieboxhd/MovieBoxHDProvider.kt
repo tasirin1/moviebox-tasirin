@@ -618,6 +618,7 @@ class MovieBoxHDProvider : MainAPI() {
             val streams = play.optJSONArray("streams")?.objects()
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
             streams.forEach { stream ->
+                android.util.Log.w("MovieBox", "stream keys=${stream.keys().asSequence().toList()} url=${stream.optString("url").take(80)}")
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
                 val quality = stream.optString("resolutions")
                     .split(",").firstOrNull()?.trim()?.toIntOrNull() ?: 0
