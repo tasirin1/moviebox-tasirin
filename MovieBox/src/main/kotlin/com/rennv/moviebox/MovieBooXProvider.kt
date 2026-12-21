@@ -689,7 +689,7 @@ class MovieBooXProvider : MainAPI() {
         }
         for (sid in resourceSids) {
             val list = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$sid&se=$season&ep=$episode")
-                ?.optJSONArray("list")?.objects() ?: emptyList() }}")
+                ?.optJSONArray("list")?.objects() ?: emptyList()
             val wanted = listOf(season * 10000 + episode, season * 100 + episode, episode)
             val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { if (season == 0 && episode == 0) list else emptyList() }
             chosen.forEach { item ->
