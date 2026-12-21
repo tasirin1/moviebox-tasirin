@@ -323,8 +323,18 @@ class MovieBooXProvider : MainAPI() {
         val id = optString("subjectId").takeIf { it.isNotBlank() } ?: return null
         val rawTitle = optString("title").ifBlank { optString("name") }.trim().takeIf { it.isNotBlank() } ?: return null
         // Dub variant marker beside the original title, e.g. "Title [Indonesia]".
-        val lan = (optString("lanName") + " " + optString("language") + " " + optString("lan")).lowercase()
-        val title = if (("indo" in lan || "indonesia" in rawTitle.lowercase()) &&
+        // Language info may sit in dubs[] or other fields, not just
+        // lanName; scan values (country/title excluded to avoid
+        // marking Indonesian productions as dubs).
+        fun hasIndo(node: Any?): Boolean = when (node) {
+            is JSONObject -> node.keys().asSequence().any { k ->
+                k != "countryName" && k != "title" && k != "name" && hasIndo(node.opt(k))
+            }
+            is JSONArray -> (0 until node.length()).any { hasIndo(node.opt(it)) }
+            is String -> "indo" in node.lowercase()
+            else -> false
+        }
+        val title = if ((hasIndo(this) || "indonesia" in rawTitle.lowercase()) &&
             "[indonesia]" !in rawTitle.lowercase()) "$rawTitle [Indonesia]" else rawTitle
         if (filterContent && !allowedContent(strictWestern)) return null
         val type = if (optInt("subjectType", 1) in listOf(2, 7)) TvType.TvSeries else TvType.Movie
