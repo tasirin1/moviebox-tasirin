@@ -69,9 +69,9 @@ class MovieBoxHDProvider : MainAPI() {
         private const val KEY_DEFAULT_B64 = "NzZpUmwwN3MweFNOOWpxbUVXQXQ3OUVCSlp1bElRSXNWNjRGWnIyTw=="
         private const val KEY_ALT_B64 = "WHFuMm5uTzQxL0w5Mm8xaXVYaFNMSFRiWHZZNFo1Wlo2Mm04bVNMQQ=="
 
-        private const val MODEL = "22101316G"
+        private const val MODEL = "Pixel 8"
         private const val UA =
-            "com.community.oneroom/50020042 (Linux; U; Android 14; en_IN; $MODEL; " +
+            "com.community.oneroom/50020134 (Linux; U; Android 14; en_IN; $MODEL; " +
                 "Build/UD1A.230803.041; Cronet/145.0.7582.0)"
 
         // The BFF soft-bans device_ids that make too many requests (406 "find no
@@ -83,19 +83,19 @@ class MovieBoxHDProvider : MainAPI() {
             val deviceId = (1..32).map { "0123456789abcdef".random() }.joinToString("")
             return JSONObject()
                 .put("package_name", "com.community.oneroom")
-                .put("version_name", "3.0.03.0529.03")
-                .put("version_code", 50020042)
+                .put("version_name", "4.0.04.1112.03")
+                .put("version_code", 50020134)
                 .put("os", "android")
                 .put("os_version", "14")
                 .put("device_id", deviceId)
                 .put("install_store", "official")
                 .put("gaid", java.util.UUID.randomUUID().toString())
-                .put("brand", "xiaomi")
+                .put("brand", "Google")
                 .put("model", MODEL)
                 .put("system_language", "en")
                 .put("net", "NETWORK_WIFI")
-                .put("region", "US")
-                .put("timezone", "Asia/Jakarta")
+                .put("region", "IN")
+                .put("timezone", "Asia/Calcutta")
                 .put("sp_code", "")
                 .toString()
         }
