@@ -1,9 +1,9 @@
 [
     {
-        "fileHash": "sha256-ad152973e61e1aebda226f57c2eba69aeb0ff55099aa44371c1d6b8940c2dd0e",
+        "fileHash": "sha256-173240f1c3924717b8868a5084ec7d6f8900e88185a45035daef79b73fcc01c6",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/tasirin1/moviebox",
-        "fileSize": 53869,
+        "fileSize": 54015,
         "status": 3,
         "language": "id",
         "authors": [
@@ -13,17 +13,17 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 31,
+        "version": 32,
         "internalName": "MovieBox",
-        "description": "MovieBooX (moviebox.ph) - movies and series, multi audio",
+        "description": "MovieBox (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]",
         "url": "https://raw.githubusercontent.com/tasirin1/moviebox/builds/MovieBox.cs3",
         "name": "MovieBox"
     },
     {
-        "fileHash": "sha256-855be770be9497d511786fc37cc9a26eb432c800bde07e2d3fc5d6c6a05fc88f",
+        "fileHash": "sha256-aa21708cf41af38c3661b8c4ef20e0ec4edf207d17953649c13da23fb1599e40",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/tasirin1/moviebox",
-        "fileSize": 58533,
+        "fileSize": 58666,
         "status": 3,
         "language": "id",
         "authors": [
@@ -33,9 +33,9 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 39,
+        "version": 40,
         "internalName": "MovieBoxHD",
-        "description": "MovieBoxHD (moviebox.ph) - kategori sama web, termasuk India",
+        "description": "MovieBoxHD (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]",
         "url": "https://raw.githubusercontent.com/tasirin1/moviebox/builds/MovieBoxHD.cs3",
         "name": "MovieBoxHD"
     }
