@@ -560,6 +560,7 @@ class MovieBooXProvider : MainAPI() {
         val season = parts.getOrNull(1)?.toIntOrNull() ?: 0
         val episode = parts.getOrNull(2)?.toIntOrNull() ?: 0
         var found = false
+        bearer = null // fresh visitor token for playback
 
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
