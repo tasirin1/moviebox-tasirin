@@ -15,6 +15,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -22,6 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: "src"
+          persist-credentials: false
 
       - name: Checkout builds branch
         uses: actions/checkout@v4
@@ -60,8 +62,8 @@ jobs:
           python3 - <<'PY'
           import hashlib, json, os, sys
           entries = json.load(open("plugins.json"))
-          if not isinstance(entries, list):
-              sys.exit("plugins.json is not a JSON array")
+          if not isinstance(entries, list) or not entries:
+              sys.exit("plugins.json is not a non-empty JSON array")
           bad = []
           for e in entries:
               name = e.get("url", "").rsplit("/", 1)[-1]

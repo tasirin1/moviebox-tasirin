@@ -1,6 +1,7 @@
 package com.rennv.movieboxhd
 
 import android.net.Uri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import android.util.Base64
 import com.lagradost.cloudstream3.Actor
@@ -222,6 +223,8 @@ class MovieBoxHDProvider : MainAPI() {
                     } else {
                         app.get(url, headers = headers)
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     lastError = e.message
                     continue
@@ -326,7 +329,7 @@ class MovieBoxHDProvider : MainAPI() {
         val genre = optString("genre").lowercase()
         val hay = "$title $country $genre"
         val indiaJunk = listOf("india","pakistan","bangladesh","nepal","sri lanka","bollywood","hindi","tamil","telugu","malayalam","kannada","punjabi","bhojpuri","marathi","gujarati")
-        if (indiaJunk.any { hay.contains(it) }) return false
+        if (indiaJunk.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(hay) }) return false
         if (country.isBlank()) return true // keep unknowns, only block india signals above
         if (strictWestern) return westernCountries.any { country == it || country.contains(it) }
         return true
@@ -341,10 +344,10 @@ class MovieBoxHDProvider : MainAPI() {
         // marking Indonesian productions as dubs).
         fun hasIndo(node: Any?): Boolean = when (node) {
             is JSONObject -> node.keys().asSequence().any { k ->
-                k != "countryName" && k != "title" && k != "name" && hasIndo(node.opt(k))
+                k != "countryName" && k != "title" && k != "name" && k != "description" && k != "plot" && hasIndo(node.opt(k))
             }
             is JSONArray -> (0 until node.length()).any { hasIndo(node.opt(it)) }
-            is String -> "indo" in node.lowercase()
+            is String -> Regex("\\bindo(nesia|nesian)?\\b").containsMatchIn(node.lowercase())
             else -> false
         }
         val title = if ((hasIndo(this) || "indonesia" in rawTitle.lowercase()) &&
@@ -540,7 +543,7 @@ class MovieBoxHDProvider : MainAPI() {
             seasonCount = maxOf(seasonCount, seasons.size)
             for (season in seasons) {
                 val se = season.optInt("se", 1)
-                val maxEp = season.optInt("maxEp", 0)
+                val maxEp = season.optInt("maxEp", 0).coerceIn(0, 2000)
                 for (ep in 1..maxEp) {
                     val key = "$sid|$se|$ep"
                     if (!seen.add(key)) continue
@@ -684,7 +687,7 @@ class MovieBoxHDProvider : MainAPI() {
             val list = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$sid&se=$season&ep=$episode")
                 ?.optJSONArray("list")?.objects() ?: emptyList()
             val wanted = listOf(season * 10000 + episode, season * 100 + episode)
-            val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { list }
+            val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { if (season == 0 && episode == 0) list else emptyList() }
             chosen.forEach { item ->
                 val link = item.optString("resourceLink").takeIf { isPlayableUrl(it) }
                     ?: item.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
