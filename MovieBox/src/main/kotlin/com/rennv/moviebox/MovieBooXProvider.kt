@@ -99,7 +99,7 @@ class MovieBooXProvider : MainAPI() {
             .put("gaid", "1b2212c1-dadf-43c3-a0c8-bd6ce48ae22d")
             .put("brand", "Google")
             .put("model", MODEL)
-            .put("system_language", "en")
+            .put("system_language", "id")
             .put("net", "NETWORK_WIFI")
             .put("region", "ID")
             .put("timezone", "Asia/Jakarta")
@@ -341,7 +341,7 @@ class MovieBooXProvider : MainAPI() {
                 "Referer" to "$webHost/movies/$detailPath?id=$sid&type=/movie/detail&detailSe=&detailEp=&lang=en",
                 "Accept" to "application/json",
                 "x-client-info" to "{\"timezone\":\"Asia/Jakarta\"}",
-                "x-request-lang" to "en",
+                "x-request-lang" to "id",
                 "x-vip-restrict" to "0",
                 "x-no-high-risk-restrict" to "0",
                 "x-source" to "",
