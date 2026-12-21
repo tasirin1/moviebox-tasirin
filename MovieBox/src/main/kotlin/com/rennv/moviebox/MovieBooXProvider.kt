@@ -134,7 +134,7 @@ class MovieBooXProvider : MainAPI() {
             val hidden = prefs?.getStringSet("section_hidden", emptySet()) ?: emptySet()
             val sorted = SECTIONS.sortedBy { (key, _) ->
                 order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
-            }.filter { it.first !in hidden }
+            }.filter { it.first !in hidden }.ifEmpty { SECTIONS.take(1) }
             return mainPageOf(*sorted.toTypedArray())
         }
 
@@ -300,8 +300,13 @@ class MovieBooXProvider : MainAPI() {
     }
 
     private suspend fun dataOf(pathWithQuery: String, method: String = "GET", body: String? = null): JSONObject? {
-        val root = request(pathWithQuery, method, body)
-        return root.optJSONObject("data")
+        return try {
+            request(pathWithQuery, method, body).optJSONObject("data")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     // Series streams live on the web H5 API, not on the signed mobile API.
@@ -322,7 +327,7 @@ class MovieBooXProvider : MainAPI() {
                 "x-no-high-risk-restrict" to "0",
                 "x-source" to "",
             ))
-        } catch (_: Exception) { continue }
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { continue }
         if (response.code != 200) continue
         val data = try { JSONObject(response.body?.string().orEmpty()).optJSONObject("data") }
         catch (_: Exception) { null }
@@ -358,7 +363,7 @@ class MovieBooXProvider : MainAPI() {
         if (title.isBlank()) return false
         val country = optString("countryName").trim().lowercase()
         val genre = optString("genre").lowercase()
-        val hay = "$title $country $genre"
+        val hay = "$title $country $genre".lowercase()
         val nsfwJunk = listOf("porn","xxx","erotic","adult film","hentai")
         if (nsfwJunk.any { it in hay }) return false
         val indiaJunk = listOf("india","pakistan","bangladesh","nepal","sri lanka","bollywood","hindi","tamil","telugu","malayalam","kannada","punjabi","bhojpuri","marathi","gujarati")
@@ -512,7 +517,7 @@ class MovieBooXProvider : MainAPI() {
             subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
                 .mapNotNull { it.toSearchResponse(filterContent = true) }
                 .filter { !it.url.startsWith("$id|") }.take(20)
-        } catch (_: Exception) { emptyList() }
+        } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
         val logo = data.optJSONObject("logo")?.optString("url")?.takeIf { it.startsWith("http") }
             ?: data.optString("logoUrl").takeIf { it.startsWith("http") }
 
@@ -617,19 +622,18 @@ class MovieBooXProvider : MainAPI() {
         val season = parts.getOrNull(1)?.toIntOrNull() ?: 0
         val episode = parts.getOrNull(2)?.toIntOrNull() ?: 0
         var found = false
-        bearer = null // fresh visitor token for playback
+        val emitted = mutableSetOf<String>()
+        fun emit(link: ExtractorLink) { if (emitted.add(link.url)) callback(link) }
 
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
             val streams = play.optJSONArray("streams")?.objects()
-                ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
-            android.util.Log.w("MovieBox", "play-info sid=$sid se=$se ep=$ep streams=${streams.size} keys=${play.keys().asSequence().toList()}")
-            streams.forEach { stream ->
-                android.util.Log.w("MovieBox", "stream keys=${stream.keys().asSequence().toList()} url=${stream.optString("url").take(80)}")
+                ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList().asSequence().toList()}")
+            streams.forEach { stream ->.asSequence().toList()} url=${stream.optString("url").take(80)}")
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
                 val quality = stream.optString("resolutions")
                     .split(",").firstOrNull()?.trim()?.toIntOrNull() ?: 0
-                callback(newSignedStream(link, quality, stream.optString("signCookie")))
+                emit(newSignedStream(link, quality, stream.optString("signCookie")))
                 found = true
                 val streamId = stream.optString("id")
                 if (streamId.isNotBlank()) {
@@ -656,12 +660,11 @@ class MovieBooXProvider : MainAPI() {
                     .mapNotNull { it.trim().toIntOrNull()?.takeIf { q -> q > 0 } }
                     .ifEmpty { listOf(0) }
                     // series H5 CDN needs movie-box.co Referer; api6 mobile CDN rejects it
-                    .forEach { q -> callback(newVideoLink(link, q, mapOf("Referer" to "https://movie-box.co/"))) }
+                    .forEach { q -> emit(newVideoLink(link, q, mapOf("Referer" to "https://movie-box.co/"))) }
                 found = true
             }
         }
-
-        android.util.Log.w("MovieBox", "detail keys=${detail?.keys()?.asSequence()?.toList()} detectors=${detail?.optJSONArray("resourceDetectors")?.length()}")
+?.asSequence()?.toList()} detectors=${detail?.optJSONArray("resourceDetectors")?.length()}")
         detail?.optJSONArray("resourceDetectors")?.objects()?.forEach { detector ->
             detector.optJSONArray("resolutionList")?.objects()?.forEach { res ->
                 val resEpisode = res.optInt("episode", 0)
@@ -670,12 +673,12 @@ class MovieBooXProvider : MainAPI() {
                 if (episode > 0 && resSeason != 0 && resSeason != season) return@forEach
                 val link = res.optString("resourceLink").takeIf { isPlayableUrl(it) }
                     ?: res.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
-                callback(newVideoLink(link, res.optInt("resolution", detector.optInt("resolution", 0))))
+                emit(newVideoLink(link, res.optInt("resolution", detector.optInt("resolution", 0))))
                 found = true
             }
             val direct = detector.optString("downloadUrl").takeIf { isPlayableUrl(it) }
             if (direct != null) {
-                callback(newVideoLink(direct, 0))
+                emit(newVideoLink(direct, 0))
                 found = true
             }
         }
@@ -687,14 +690,13 @@ class MovieBooXProvider : MainAPI() {
         }
         for (sid in resourceSids) {
             val list = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$sid&se=$season&ep=$episode")
-                ?.optJSONArray("list")?.objects() ?: emptyList()
-            android.util.Log.w("MovieBox", "resource sid=$sid list=${list.size} eps=${list.map { it.optInt("episode", -1) }}")
+                ?.optJSONArray("list")?.objects() ?: emptyList() }}")
             val wanted = listOf(season * 10000 + episode, season * 100 + episode, episode)
             val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { if (season == 0 && episode == 0) list else emptyList() }
             chosen.forEach { item ->
                 val link = item.optString("resourceLink").takeIf { isPlayableUrl(it) }
                     ?: item.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
-                callback(newVideoLink(link, item.optInt("resolution", 0)))
+                emit(newVideoLink(link, item.optInt("resolution", 0)))
                 found = true
                 item.optJSONArray("extCaptions")?.objects()?.forEach { captionCallback(it, subtitleCallback) }
             }
@@ -733,7 +735,7 @@ class MovieBooXProvider : MainAPI() {
                 val before = candidates.size
                 scan(sniff)
                 candidates.drop(before).distinct().forEach { url ->
-                    callback(newVideoLink(url, 0))
+                    emit(newVideoLink(url, 0))
                 }
                 if (found) break
             }

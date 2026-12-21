@@ -28,9 +28,9 @@ class MovieBooXPlugin : Plugin() {
                 if (isChecked) hidden.remove(sorted[which].first) else hidden.add(sorted[which].first)
             }
             .setPositiveButton("Simpan") { _, _ ->
-                prefs.edit().putStringSet("section_hidden", hidden).apply()
+                if (hidden.size < sections.size) prefs.edit().putStringSet("section_hidden", hidden).apply()
             }
-            .setNeutralButton("Atur urutan") { _, _ -> showOrderDialog(context) }
+            .setNeutralButton("Atur urutan") { _, _ -> prefs.edit().putStringSet("section_hidden", hidden).apply(); showOrderDialog(context) }
             .setNegativeButton("Batal", null)
             .show()
     }
