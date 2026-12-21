@@ -705,7 +705,8 @@ class MovieBooXProvider : MainAPI() {
         val dubLabels = mutableMapOf<String, String>()
         detail?.optJSONArray("dubs")?.objects()?.forEach { dub ->
             val dsid = dub.optString("subjectId").takeIf { it.isNotBlank() } ?: return@forEach
-            dubLabels[dsid] = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -> v.isNotBlank() } } ?: ""
+            val rawLabel = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -> v.isNotBlank() } } ?: ""
+            dubLabels[dsid] = if (Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(rawLabel)) "0 $rawLabel" else rawLabel
         }
         val resourceSids = linkedSetOf<String>()
         dubLabels.entries.firstOrNull { Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(it.value) }?.let { resourceSids += it.key }
