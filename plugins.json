@@ -1,9 +1,9 @@
 [
     {
-        "fileHash": "sha256-e19d4bdfdd1b6f73a90963807c637aff21cffa790351f70848d950802af9bc3d",
+        "fileHash": "sha256-bfb7a4bae316327a446b9df46add16c419b752e6543abc6edba7dcdb584c7d5c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/tasirin1/moviebox-tasirin",
-        "fileSize": 55910,
+        "fileSize": 58756,
         "status": 3,
         "language": "id",
         "authors": [
@@ -13,7 +13,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 57,
+        "version": 58,
         "internalName": "MovieBox",
         "description": "MovieBox Tasirin - Trending, Hollywood, Horor Indonesia, Anime, Kartun, label [Indonesia]",
         "url": "https://raw.githubusercontent.com/tasirin1/moviebox-tasirin/builds/MovieBox.cs3",
