@@ -55,13 +55,14 @@ class MovieBoxHDProvider : MainAPI() {
     companion object {
         private const val WEB_HOST = "https://movie-box.co"
         private val HOSTS = listOf(
+            "https://apig.inmoviebox.com",
+            "https://apii.inmoviebox.com",
+            "https://api7.aoneroom.com",
             "https://api6.aoneroom.com",
             "https://api5.aoneroom.com",
-            "https://api4.aoneroom.com",
             "https://api4sg.aoneroom.com",
+            "https://api4.aoneroom.com",
             "https://api3.aoneroom.com",
-            "https://api6sg.aoneroom.com",
-            "https://api.inprovider.com",
         )
 
         // The signing key is base64 of another base64 string. One decode gives
