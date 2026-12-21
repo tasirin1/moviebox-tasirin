@@ -554,6 +554,7 @@ class MovieBooXProvider : MainAPI() {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info?subjectId=$sid&se=$se&ep=$ep") ?: return
             val streams = play.optJSONArray("streams")?.objects()
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
+            android.util.Log.w("MovieBox", "play-info sid=$sid se=$se ep=$ep streams=${streams.size} keys=${play.keys().asSequence().toList()}")
             streams.forEach { stream ->
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
                 val quality = stream.optString("resolutions")
@@ -589,6 +590,7 @@ class MovieBooXProvider : MainAPI() {
             }
         }
 
+        android.util.Log.w("MovieBox", "detail keys=${detail?.keys()?.asSequence()?.toList()} detectors=${detail?.optJSONArray("resourceDetectors")?.length()}")
         detail?.optJSONArray("resourceDetectors")?.objects()?.forEach { detector ->
             detector.optJSONArray("resolutionList")?.objects()?.forEach { res ->
                 val resEpisode = res.optInt("episode", 0)
@@ -615,6 +617,7 @@ class MovieBooXProvider : MainAPI() {
         for (sid in resourceSids) {
             val list = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$sid&se=$season&ep=$episode")
                 ?.optJSONArray("list")?.objects() ?: emptyList()
+            android.util.Log.w("MovieBox", "resource sid=$sid list=${list.size} eps=${list.map { it.optInt("episode", -1) }}")
             val wanted = listOf(season * 10000 + episode, season * 100 + episode, episode)
             val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { if (season == 0 && episode == 0) list else emptyList() }
             chosen.forEach { item ->
