@@ -480,11 +480,12 @@ class MovieBooXProvider : MainAPI() {
             }
         }
 
-        // Series: seasons come from season-info, one call per dub (language variant).
-        val subjectIds = mutableListOf(id)
-        data.optJSONArray("dubs")?.objects()?.forEach { dub ->
-            dub.optString("subjectId").takeIf { it.isNotBlank() && it !in subjectIds }?.let { subjectIds += it }
-        }
+        // One subject only (Indonesian dub if present) - listing every dub
+        // duplicates each episode once per language variant.
+        val indoDub = data.optJSONArray("dubs")?.objects()?.firstOrNull { dub ->
+            Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(dub.toString())
+        }?.optString("subjectId")?.takeIf { it.isNotBlank() }
+        val subjectIds = listOf(indoDub ?: id)
 
         val episodes = mutableListOf<Episode>()
         val seen = mutableSetOf<String>()
@@ -503,6 +504,7 @@ class MovieBooXProvider : MainAPI() {
                         this.season = se
                         this.episode = ep
                         this.name = "S$se E$ep"
+                        this.posterUrl = poster
                         this.description = "subjectId=$sid se=$se ep=$ep\nweb: fmoviesunblocked.net/spa/videoPlayPage/movies/$id?se=$se&ep=$ep"
                     }, false)
                 }
