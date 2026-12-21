@@ -1,4 +1,4 @@
-version = 61
+version = 62
 
 cloudstream {
     language = "id"
@@ -10,4 +10,5 @@ cloudstream {
      */
     status = 3
     tvTypes = listOf("Movie", "TvSeries")
+    iconUrl = "https://www.google.com/s2/favicons?domain=https://themoviebox.org&sz=%size%"
 }
