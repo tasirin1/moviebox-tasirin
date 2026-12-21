@@ -148,7 +148,9 @@ class MovieBooXProvider : MainAPI() {
         get() {
             val prefs = appContext?.getSharedPreferences("moviebox_tasirin", android.content.Context.MODE_PRIVATE)
             val order = prefs?.getString("section_order", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
-            val hidden = prefs?.getStringSet("section_hidden", null) ?: DEFAULT_HIDDEN
+            val hidden = if (prefs == null || prefs.getInt("section_schema", 0) < 2)
+                ((prefs?.getStringSet("section_hidden", null) ?: emptySet()) + DEFAULT_HIDDEN)
+            else prefs.getStringSet("section_hidden", null) ?: DEFAULT_HIDDEN
             val sorted = SECTIONS.sortedBy { (key, _) ->
                 order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
             }.filter { it.first !in hidden }.ifEmpty { SECTIONS.take(1) }
@@ -347,7 +349,7 @@ class MovieBooXProvider : MainAPI() {
         } catch (e: CancellationException) { throw e } catch (_: Exception) { continue }
         if (response.code != 200) continue
         val data = try { JSONObject(response.body?.string().orEmpty()).optJSONObject("data") }
-        catch (_: Exception) { null }
+        catch (e: CancellationException) { throw e } catch (_: Exception) { null }
         if (data != null) return data
         }
         return null
@@ -640,7 +642,7 @@ class MovieBooXProvider : MainAPI() {
         val episode = parts.getOrNull(2)?.toIntOrNull() ?: 0
         var found = false
         val emitted = mutableSetOf<String>()
-        fun emit(link: ExtractorLink) { if (emitted.add(link.url)) callback(link) }
+        fun emit(link: ExtractorLink) { if (emitted.add(link.url + "|" + link.quality + "|" + link.headers.toString())) callback(link) }
 
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
@@ -735,7 +737,7 @@ class MovieBooXProvider : MainAPI() {
             for (link in candidates.distinct()) {
                 val sniff = try {
                     dataOf("/wefeed-mobile-bff/sniff/config?linkUrl=" + java.net.URLEncoder.encode(link, "UTF-8"))
-                } catch (_: Exception) { null }
+                } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
                 fun scan(node: Any?) {
                     when (node) {
                         is JSONObject -> node.keys().asSequence().forEach { k ->
