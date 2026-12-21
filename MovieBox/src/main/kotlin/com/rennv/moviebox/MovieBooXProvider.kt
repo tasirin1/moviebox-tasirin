@@ -193,7 +193,7 @@ class MovieBooXProvider : MainAPI() {
         // ("stream was reset: NO_ERROR"); one retry pass with a
         // short pause clears it instead of failing the whole row.
         for (attempt in 0..1) {
-        for (host in HOSTS) {
+        for (host in listOf(mainUrl) + HOSTS.filter { it != mainUrl }) {
             val url = host + pathWithQuery
             val ts = System.currentTimeMillis()
             val headers = mutableMapOf(
@@ -343,6 +343,8 @@ class MovieBooXProvider : MainAPI() {
         val country = optString("countryName").trim().lowercase()
         val genre = optString("genre").lowercase()
         val hay = "$title $country $genre"
+        val nsfwJunk = listOf("porn","xxx","erotic","adult film","hentai")
+        if (nsfwJunk.any { it in hay }) return false
         val indiaJunk = listOf("india","pakistan","bangladesh","nepal","sri lanka","bollywood","hindi","tamil","telugu","malayalam","kannada","punjabi","bhojpuri","marathi","gujarati")
         if (indiaJunk.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(hay) }) return false
         if (country.isBlank()) return true // keep unknowns, only block india signals above
@@ -488,8 +490,20 @@ class MovieBooXProvider : MainAPI() {
                 }
             }?.distinctBy { it.actor.name } ?: emptyList()
 
+        val recommendations = try {
+            val kw = tags.firstOrNull() ?: baseTitle
+            val body = JSONObject().put("page", 1).put("perPage", 20).put("keyword", kw).toString()
+            subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
+                .mapNotNull { it.toSearchResponse(filterContent = true) }
+                .filter { !it.url.startsWith("$id|") }.take(20)
+        } catch (_: Exception) { emptyList() }
+        val logo = data.optJSONObject("logo")?.optString("url")?.takeIf { it.startsWith("http") }
+            ?: data.optString("logoUrl").takeIf { it.startsWith("http") }
+
         if (!isSeries) {
             return newMovieLoadResponse(title, "$id|0|0", TvType.Movie, "$id|0|0") {
+                this.recommendations = recommendations
+                this.logoUrl = logo
                 this.posterUrl = poster
                 this.plot = plot
                 this.year = year
@@ -548,6 +562,8 @@ class MovieBooXProvider : MainAPI() {
         }
 
         return newTvSeriesLoadResponse(title, "$id|0|0", TvType.TvSeries, episodes) {
+            this.recommendations = recommendations
+            this.logoUrl = logo
             this.posterUrl = poster
             this.plot = plot
             this.year = year
