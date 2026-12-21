@@ -628,8 +628,8 @@ class MovieBooXProvider : MainAPI() {
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
             val streams = play.optJSONArray("streams")?.objects()
-                ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList().asSequence().toList()}")
-            streams.forEach { stream ->.asSequence().toList()} url=${stream.optString("url").take(80)}")
+                ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
+            streams.forEach { stream ->
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
                 val quality = stream.optString("resolutions")
                     .split(",").firstOrNull()?.trim()?.toIntOrNull() ?: 0
