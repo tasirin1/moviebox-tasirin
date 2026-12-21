@@ -81,7 +81,7 @@ class MovieBooXProvider : MainAPI() {
 
         private const val MODEL = "Pixel 8"
         private const val UA =
-            "com.community.oneroom/50020134 (Linux; U; Android 14; en_IN; $MODEL; " +
+            "com.community.oneroom/50020134 (Linux; U; Android 14; id_ID; $MODEL; " +
                 "Build/UD1A.230803.041; Cronet/145.0.7582.0)"
 
         private val DEVICE_ID: String = (1..32)
@@ -338,7 +338,7 @@ class MovieBooXProvider : MainAPI() {
             app.get("$webHost/wefeed-h5api-bff/subject/play?$q", headers = mapOf(
                 "User-Agent" to "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36",
                 "Origin" to webHost,
-                "Referer" to "$webHost/movies/$detailPath?id=$sid&type=/movie/detail&detailSe=&detailEp=&lang=en",
+                "Referer" to "$webHost/movies/$detailPath?id=$sid&type=/movie/detail&detailSe=&detailEp=&lang=id",
                 "Accept" to "application/json",
                 "x-client-info" to "{\"timezone\":\"Asia/Jakarta\"}",
                 "x-request-lang" to "id",
@@ -387,7 +387,7 @@ class MovieBooXProvider : MainAPI() {
         if (nsfwJunk.any { it in hay }) return false
         val indiaJunk = listOf("india","pakistan","bangladesh","nepal","sri lanka","bollywood","hindi","tamil","telugu","malayalam","kannada","punjabi","bhojpuri","marathi","gujarati")
         if (indiaJunk.any { Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(hay) }) return false
-        if (country.isBlank()) return true // keep unknowns, only block india signals above
+        if (country.isBlank()) return !strictWestern
         if (strictWestern) return westernCountries.any { country == it || country.contains(it) }
         return true
     }
@@ -399,11 +399,11 @@ class MovieBooXProvider : MainAPI() {
         // Language info may sit in dubs[] or other fields, not just
         // lanName; scan values (country/title excluded to avoid
         // marking Indonesian productions as dubs).
-        fun hasIndo(node: Any?): Boolean = when (node) {
+        fun hasIndo(node: Any?, depth: Int = 0): Boolean = if (depth > 12) false else when (node) {
             is JSONObject -> node.keys().asSequence().any { k ->
-                k != "dubs" && k != "countryName" && k != "title" && k != "name" && k != "description" && k != "plot" && hasIndo(node.opt(k))
+                k != "dubs" && k != "countryName" && k != "title" && k != "name" && k != "description" && k != "plot" && hasIndo(node.opt(k), depth + 1)
             }
-            is JSONArray -> (0 until node.length()).any { hasIndo(node.opt(it)) }
+            is JSONArray -> (0 until node.length()).any { hasIndo(node.opt(it), depth + 1) }
             is String -> Regex("\\bindo(nesia|nesian)?\\b").containsMatchIn(node.lowercase())
             else -> false
         }
