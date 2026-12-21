@@ -19,7 +19,7 @@ class MovieBooXPlugin : Plugin() {
         val sections = MovieBooXProvider.SECTIONS
         val order = prefs.getString("section_order", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
         val sorted = sections.sortedBy { (key, _) -> order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it } }
-        val hidden = (prefs.getStringSet("section_hidden", emptySet()) ?: emptySet()).toMutableSet()
+        val hidden = (prefs.getStringSet("section_hidden", null) ?: MovieBooXProvider.DEFAULT_HIDDEN).toMutableSet()
         val labels = sorted.map { it.second }.toTypedArray()
         val checked = sorted.map { it.first !in hidden }.toBooleanArray()
         AlertDialog.Builder(context)

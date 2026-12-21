@@ -118,7 +118,24 @@ class MovieBooXProvider : MainAPI() {
             "hororindo:Horror" to "Horor Indonesia",
             "ranking:8617025562613270856" to "Anime",
             "genre:Animation" to "Kartun",
+            "genre:Action" to "Aksi",
+            "genre:Comedy" to "Komedi",
+            "genre:Romance" to "Romantis",
+            "genre:Drama" to "Drama",
+            "genre:Thriller" to "Thriller",
+            "genre:Science Fiction" to "Sci-Fi",
+            "genre:Fantasy" to "Fantasi",
+            "genre:Crime" to "Kriminal",
+            "genre:Mystery" to "Misteri",
+            "genre:Adventure" to "Petualangan",
+            "genre:Family" to "Keluarga",
+            "genre:War" to "Perang",
+            "genre:Western" to "Western",
+            "genre:Documentary" to "Dokumenter",
+            "genre:Horror" to "Horor",
         )
+
+        val DEFAULT_HIDDEN = SECTIONS.drop(5).map { it.first }.toSet()
     }
 
     override var name = "MovieBox Tasirin"
@@ -131,7 +148,7 @@ class MovieBooXProvider : MainAPI() {
         get() {
             val prefs = appContext?.getSharedPreferences("moviebox_tasirin", android.content.Context.MODE_PRIVATE)
             val order = prefs?.getString("section_order", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
-            val hidden = prefs?.getStringSet("section_hidden", emptySet()) ?: emptySet()
+            val hidden = prefs?.getStringSet("section_hidden", null) ?: DEFAULT_HIDDEN
             val sorted = SECTIONS.sortedBy { (key, _) ->
                 order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
             }.filter { it.first !in hidden }.ifEmpty { SECTIONS.take(1) }
