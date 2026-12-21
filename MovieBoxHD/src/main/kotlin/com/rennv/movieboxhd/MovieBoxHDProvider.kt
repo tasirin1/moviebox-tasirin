@@ -415,7 +415,7 @@ class MovieBoxHDProvider : MainAPI() {
                         .put("page", page + off).put("perPage", 20).put("keyword", value)
                         .toString()
                     subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/search/v2", "POST", body))
-                }
+                }.distinctBy { it.optString("subjectId") }
             }
             "ranking" -> subjectsOf(
                 dataOf("/wefeed-mobile-bff/tab/ranking-list?tabId=0&categoryType=$value&page=$page&perPage=20")

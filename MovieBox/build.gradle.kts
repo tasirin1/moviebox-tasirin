@@ -1,8 +1,8 @@
-version = 31
+version = 32
 
 cloudstream {
     language = "id"
-    description = "MovieBooX (moviebox.ph) - movies and series, multi audio"
+    description = "MovieBox (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]"
     authors = listOf("Rennvol")
 
     /**

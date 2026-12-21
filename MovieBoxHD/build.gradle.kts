@@ -1,8 +1,8 @@
-version = 39
+version = 40
 
 cloudstream {
     language = "id"
-    description = "MovieBoxHD (moviebox.ph) - kategori sama web, termasuk India"
+    description = "MovieBoxHD (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]"
     authors = listOf("Rennvol")
 
     /**
