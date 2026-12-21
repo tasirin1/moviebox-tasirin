@@ -7,7 +7,7 @@ CloudStream 3 extension for [moviebox.ph](https://moviebox.ph) (mobile BFF API).
 Settings → Extensions → Add repository → paste:
 
 ```
-https://raw.githubusercontent.com/tasirin1/moviebox/main/repo.json
+https://raw.githubusercontent.com/tasirin1/tasirin-moviebox/main/repo.json
 ```
 
 Then install **MovieBox** from the Rennvol MovieBox repo.
