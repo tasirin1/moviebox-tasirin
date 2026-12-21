@@ -1,9 +1,9 @@
 [
     {
-        "fileHash": "sha256-31713a749aa8928e6d3f9ffdba4e4829f99ad647f938af8251670527b174150b",
+        "fileHash": "sha256-0d7aec811a3578d129900fd663bd33d5517fbfba35f7438b4de3ce4f9d02b669",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/tasirin1/moviebox",
-        "fileSize": 53027,
+        "fileSize": 53423,
         "status": 3,
         "language": "id",
         "authors": [
@@ -13,17 +13,17 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 29,
+        "version": 30,
         "internalName": "MovieBox",
         "description": "MovieBooX (moviebox.ph) - movies and series, multi audio",
         "url": "https://raw.githubusercontent.com/tasirin1/moviebox/builds/MovieBox.cs3",
         "name": "MovieBox"
     },
     {
-        "fileHash": "sha256-9bb318fa87527a7c0011ef9193cfede8cec2c9928c2d46572452d83d11d6258f",
+        "fileHash": "sha256-706daa24bf0363bc42954f04b68f2b794056788929c03c34f776f206002d0e48",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/tasirin1/moviebox",
-        "fileSize": 57719,
+        "fileSize": 58098,
         "status": 3,
         "language": "id",
         "authors": [
@@ -33,7 +33,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 37,
+        "version": 38,
         "internalName": "MovieBoxHD",
         "description": "MovieBoxHD (moviebox.ph) - kategori sama web, termasuk India",
         "url": "https://raw.githubusercontent.com/tasirin1/moviebox/builds/MovieBoxHD.cs3",
