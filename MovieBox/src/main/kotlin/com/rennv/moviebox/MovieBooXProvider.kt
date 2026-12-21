@@ -664,7 +664,6 @@ class MovieBooXProvider : MainAPI() {
                 found = true
             }
         }
-?.asSequence()?.toList()} detectors=${detail?.optJSONArray("resourceDetectors")?.length()}")
         detail?.optJSONArray("resourceDetectors")?.objects()?.forEach { detector ->
             detector.optJSONArray("resolutionList")?.objects()?.forEach { res ->
                 val resEpisode = res.optInt("episode", 0)
