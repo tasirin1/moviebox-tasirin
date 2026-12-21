@@ -42,7 +42,7 @@ subprojects {
     apply(plugin = "com.lagradost.cloudstream3.gradle")
 
     cloudstream {
-        setRepo("https://github.com/tasirin1/tasirin-moviebox")
+        setRepo("https://github.com/tasirin1/moviebox-tasirin")
         authors = listOf("Rennvol")
     }
 
