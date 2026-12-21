@@ -10,9 +10,10 @@ class MovieBooXPlugin : Plugin() {
     override fun load(context: Context) {
         MovieBooXProvider.appContext = context.applicationContext
         registerMainAPI(MovieBooXProvider())
+        openSettings = { ctx -> showSettings(ctx) }
     }
 
-    override fun openSettings(context: Context) {
+    private fun showSettings(context: Context) {
         MovieBooXProvider.appContext = context.applicationContext
         val prefs = context.getSharedPreferences("moviebox_tasirin", Context.MODE_PRIVATE)
         val sections = MovieBooXProvider.SECTIONS
