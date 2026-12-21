@@ -52,7 +52,15 @@ import javax.crypto.spec.SecretKeySpec
 class MovieBooXProvider : MainAPI() {
 
     companion object {
-        private const val WEB_HOST = "https://movie-box.co"
+        private val WEB_HOSTS = listOf(
+            "https://movie-box.co",
+            "https://movieboxhd.net",
+            "https://123moviesfree.club",
+            "https://movieboxonline.net",
+            "https://sflix.film",
+            "https://h5-api.aoneroom.com",
+            "https://netnaija.film",
+        )
         private val HOSTS = listOf(
             "https://apig.inmoviebox.com",
             "https://apii.inmoviebox.com",
@@ -277,11 +285,12 @@ class MovieBooXProvider : MainAPI() {
         if (detailPath.isBlank()) return null
         val q = "subjectId=$sid&se=$se&ep=$ep&detailPath=$detailPath" +
             "&streamSignType=1&supportCodecs%5Bhevc%5D=1&supportCodecs%5Bh264%5D=1"
+        for (webHost in WEB_HOSTS) {
         val response = try {
-            app.get("$WEB_HOST/wefeed-h5api-bff/subject/play?$q", headers = mapOf(
+            app.get("$webHost/wefeed-h5api-bff/subject/play?$q", headers = mapOf(
                 "User-Agent" to "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36",
-                "Origin" to WEB_HOST,
-                "Referer" to "$WEB_HOST/movies/$detailPath?id=$sid&type=/movie/detail&detailSe=&detailEp=&lang=en",
+                "Origin" to webHost,
+                "Referer" to "$webHost/movies/$detailPath?id=$sid&type=/movie/detail&detailSe=&detailEp=&lang=en",
                 "Accept" to "application/json",
                 "x-client-info" to "{\"timezone\":\"Asia/Calcutta\"}",
                 "x-request-lang" to "en",
@@ -289,10 +298,13 @@ class MovieBooXProvider : MainAPI() {
                 "x-no-high-risk-restrict" to "0",
                 "x-source" to "",
             ))
-        } catch (_: Exception) { return null }
-        if (response.code != 200) return null
-        return try { JSONObject(response.body?.string().orEmpty()).optJSONObject("data") }
+        } catch (_: Exception) { continue }
+        if (response.code != 200) continue
+        val data = try { JSONObject(response.body?.string().orEmpty()).optJSONObject("data") }
         catch (_: Exception) { null }
+        if (data != null) return data
+        }
+        return null
     }
 
     // ------------------------------------------------------------------ parse
