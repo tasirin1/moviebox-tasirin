@@ -583,8 +583,9 @@ class MovieBooXProvider : MainAPI() {
         }
 
         // 1. Movies (and some series) expose ready-made files here.
-        val detail = dataOf("/wefeed-mobile-bff/subject-api/get?subjectId=$id")
-            ?: dataOf("/wefeed-mobile-bff/subject-api/get?subjectId=$id&detail=1")
+        // detail=1 carries resourceDetectors; plain get may omit them.
+        val detail = dataOf("/wefeed-mobile-bff/subject-api/get?subjectId=$id&detail=1")
+            ?: dataOf("/wefeed-mobile-bff/subject-api/get?subjectId=$id")
         val detailPath = detail?.optString("detailUrl").orEmpty().substringAfterLast("/")
         if (season > 0 && episode > 0 && detailPath.isNotBlank()) {
             webPlay(id, season, episode, detailPath)?.optJSONArray("streams")?.objects()?.forEach { stream ->
