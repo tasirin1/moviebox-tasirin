@@ -249,7 +249,15 @@ class MovieBooXProvider : MainAPI() {
 
     private suspend fun currentToken(): String? {
         bearer?.let { return it }
-        request("/wefeed-mobile-bff/tab-operating?page=1&tabId=0&version=", bootstrap = true)
+        // Visitor login issues the token playback endpoints require;
+        // tab-operating alone no longer does.
+        try {
+            request("/wefeed-mobile-bff/user-api/visitor-login", "POST", "{}", bootstrap = true)
+        } catch (_: Exception) {
+        }
+        if (bearer == null) {
+            request("/wefeed-mobile-bff/tab-operating?page=1&tabId=0&version=", bootstrap = true)
+        }
         return bearer
     }
 
