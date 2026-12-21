@@ -644,7 +644,7 @@ class MovieBooXProvider : MainAPI() {
         val emitted = mutableSetOf<String>()
         fun emit(link: ExtractorLink) { if (emitted.add(link.url + "|" + link.quality + "|" + link.headers.toString())) callback(link) }
 
-        suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int) {
+        suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int, label: String = "") {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
             val streams = play.optJSONArray("streams")?.objects()
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
@@ -652,7 +652,7 @@ class MovieBooXProvider : MainAPI() {
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
                 val quality = stream.optString("resolutions")
                     .split(",").firstOrNull()?.trim()?.toIntOrNull() ?: 0
-                emit(newSignedStream(link, quality, stream.optString("signCookie")))
+                emit(newSignedStream(link, quality, stream.optString("signCookie"), label))
                 found = true
                 val streamId = stream.optString("id")
                 if (streamId.isNotBlank()) {
@@ -702,10 +702,15 @@ class MovieBooXProvider : MainAPI() {
         }
 
         // 2. Per-episode resources.
-        val resourceSids = linkedSetOf(id)
+        val dubLabels = mutableMapOf<String, String>()
         detail?.optJSONArray("dubs")?.objects()?.forEach { dub ->
-            dub.optString("subjectId").takeIf { it.isNotBlank() }?.let { resourceSids += it }
+            val dsid = dub.optString("subjectId").takeIf { it.isNotBlank() } ?: return@forEach
+            dubLabels[dsid] = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -> v.isNotBlank() } } ?: ""
         }
+        val resourceSids = linkedSetOf<String>()
+        dubLabels.entries.firstOrNull { Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(it.value) }?.let { resourceSids += it.key }
+        resourceSids += id
+        resourceSids += dubLabels.keys
         for (sid in resourceSids) {
             val list = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$sid&se=$season&ep=$episode")
                 ?.optJSONArray("list")?.objects() ?: emptyList()
@@ -714,7 +719,7 @@ class MovieBooXProvider : MainAPI() {
             chosen.forEach { item ->
                 val link = item.optString("resourceLink").takeIf { isPlayableUrl(it) }
                     ?: item.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
-                emit(newVideoLink(link, item.optInt("resolution", 0)))
+                emit(newVideoLink(link, item.optInt("resolution", 0), label = dubLabels[sid].orEmpty()))
                 found = true
                 item.optJSONArray("extCaptions")?.objects()?.forEach { captionCallback(it, subtitleCallback) }
             }
@@ -722,8 +727,8 @@ class MovieBooXProvider : MainAPI() {
 
         // 3. Signed streams (dubs/lang variants included).
         for (sid in resourceSids) {
-            collectFromPlayInfo(sid, season, episode)
-            if (episode > 0 && !found) collectFromPlayInfo(sid, 0, 0)
+            collectFromPlayInfo(sid, season, episode, dubLabels[sid].orEmpty())
+            if (episode > 0 && !found) collectFromPlayInfo(sid, 0, 0, dubLabels[sid].orEmpty())
         }
 
         // 4. Fallbacks mirrored from MrXtron: sniff config + gslb host convert.
@@ -771,9 +776,9 @@ class MovieBooXProvider : MainAPI() {
         subtitleCallback(newSubtitleFile(lang, url))
     }
 
-    private suspend fun newVideoLink(url: String, quality: Int, headers: Map<String, String> = emptyMap()) = newExtractorLink(
+    private suspend fun newVideoLink(url: String, quality: Int, headers: Map<String, String> = emptyMap(), label: String = "") = newExtractorLink(
         source = name,
-        name = "$name ${if (quality > 0) "${quality}p" else "auto"}",
+        name = "$name${if (label.isNotBlank()) " [$label]" else ""} ${if (quality > 0) "${quality}p" else "auto"}",
         url = url,
         type = ExtractorLinkType.VIDEO,
     ) {
@@ -782,9 +787,9 @@ class MovieBooXProvider : MainAPI() {
         if (headers.isNotEmpty()) this.headers = headers
     }
 
-    private suspend fun newSignedStream(url: String, quality: Int, signCookie: String) = newExtractorLink(
+    private suspend fun newSignedStream(url: String, quality: Int, signCookie: String, label: String = "") = newExtractorLink(
         source = name,
-        name = "$name stream ${if (quality > 0) "${quality}p" else ""}".trim(),
+        name = "$name${if (label.isNotBlank()) " [$label]" else ""} stream ${if (quality > 0) "${quality}p" else ""}".trim(),
         url = url,
         type = if (url.contains(".mpd")) ExtractorLinkType.DASH
         else if (url.contains(".m3u8")) ExtractorLinkType.M3U8
