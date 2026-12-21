@@ -1,3 +1,3 @@
 rootProject.name = "CloudstreamMovieBox"
 
-include("MovieBox", "MovieBoxHD")
+include("MovieBox")
