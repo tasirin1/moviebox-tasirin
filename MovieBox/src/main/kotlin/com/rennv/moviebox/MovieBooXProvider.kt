@@ -261,8 +261,13 @@ class MovieBooXProvider : MainAPI() {
             response.headers["x-user"]?.let { absorbToken(it) }
 
             if (response.code == 200) {
+                val root = try {
+                    JSONObject(response.body?.string() ?: "{}")
+                } catch (_: Exception) {
+                    lastError = "non-JSON from $host"
+                    continue
+                }
                 mainUrl = host
-                val root = JSONObject(response.body?.string() ?: "{}")
                 root.optJSONObject("data")?.optString("token")
                     ?.takeIf { it.isNotBlank() }?.let { bearer = it }
                 return root
@@ -313,7 +318,10 @@ class MovieBooXProvider : MainAPI() {
         } catch (e: CancellationException) { throw e } catch (_: Exception) {
         }
         if (bearer == null) {
-            request("/wefeed-mobile-bff/tab-operating?page=1&tabId=0&version=", bootstrap = true)
+            try {
+                request("/wefeed-mobile-bff/tab-operating?page=1&tabId=0&version=", bootstrap = true)
+            } catch (e: CancellationException) { throw e } catch (_: Exception) {
+            }
         }
         return bearer
     }
