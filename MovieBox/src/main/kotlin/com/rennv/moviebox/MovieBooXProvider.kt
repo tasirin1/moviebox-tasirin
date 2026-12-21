@@ -310,7 +310,7 @@ class MovieBooXProvider : MainAPI() {
         // tab-operating alone no longer does.
         try {
             request("/wefeed-mobile-bff/user-api/visitor-login", "POST", "{}", bootstrap = true)
-        } catch (_: Exception) {
+        } catch (e: CancellationException) { throw e } catch (_: Exception) {
         }
         if (bearer == null) {
             request("/wefeed-mobile-bff/tab-operating?page=1&tabId=0&version=", bootstrap = true)
@@ -671,6 +671,13 @@ class MovieBooXProvider : MainAPI() {
         // detail=1 carries resourceDetectors; plain get may omit them.
         val detail = dataOf("/wefeed-mobile-bff/subject-api/get?subjectId=$id&detail=1")
             ?: dataOf("/wefeed-mobile-bff/subject-api/get?subjectId=$id")
+        val dubLabels = mutableMapOf<String, String>()
+        detail?.optJSONArray("dubs")?.objects()?.forEach { dub ->
+            val dsid = dub.optString("subjectId").takeIf { it.isNotBlank() } ?: return@forEach
+            val rawLabel = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -> v.isNotBlank() } } ?: ""
+            dubLabels[dsid] = if (Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(rawLabel)) "0 $rawLabel" else rawLabel
+        }
+        val idLabel = dubLabels[id]?.takeIf { it.isNotBlank() } ?: "Original Audio"
         val detailPath = detail?.optString("detailUrl").orEmpty().substringAfterLast("/")
         if (season > 0 && episode > 0 && detailPath.isNotBlank()) {
             webPlay(id, season, episode, detailPath)?.optJSONArray("streams")?.objects()?.forEach { stream ->
@@ -679,7 +686,7 @@ class MovieBooXProvider : MainAPI() {
                     .mapNotNull { it.trim().toIntOrNull()?.takeIf { q -> q > 0 } }
                     .ifEmpty { listOf(0) }
                     // series H5 CDN needs movie-box.co Referer; api6 mobile CDN rejects it
-                    .forEach { q -> emit(newVideoLink(link, q, mapOf("Referer" to "https://movie-box.co/"))) }
+                    .forEach { q -> emit(newVideoLink(link, q, mapOf("Referer" to "https://movie-box.co/"), idLabel)) }
                 found = true
             }
         }
@@ -691,23 +698,17 @@ class MovieBooXProvider : MainAPI() {
                 if (episode > 0 && resSeason != 0 && resSeason != season) return@forEach
                 val link = res.optString("resourceLink").takeIf { isPlayableUrl(it) }
                     ?: res.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
-                emit(newVideoLink(link, res.optInt("resolution", detector.optInt("resolution", 0))))
+                emit(newVideoLink(link, res.optInt("resolution", detector.optInt("resolution", 0)), label = idLabel))
                 found = true
             }
             val direct = detector.optString("downloadUrl").takeIf { isPlayableUrl(it) }
             if (direct != null) {
-                emit(newVideoLink(direct, 0))
+                emit(newVideoLink(direct, 0, label = idLabel))
                 found = true
             }
         }
 
         // 2. Per-episode resources.
-        val dubLabels = mutableMapOf<String, String>()
-        detail?.optJSONArray("dubs")?.objects()?.forEach { dub ->
-            val dsid = dub.optString("subjectId").takeIf { it.isNotBlank() } ?: return@forEach
-            val rawLabel = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -> v.isNotBlank() } } ?: ""
-            dubLabels[dsid] = if (Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(rawLabel)) "0 $rawLabel" else rawLabel
-        }
         val resourceSids = linkedSetOf<String>()
         dubLabels.entries.firstOrNull { Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(it.value) }?.let { resourceSids += it.key }
         resourceSids += id
@@ -744,22 +745,23 @@ class MovieBooXProvider : MainAPI() {
                 val sniff = try {
                     dataOf("/wefeed-mobile-bff/sniff/config?linkUrl=" + java.net.URLEncoder.encode(link, "UTF-8"))
                 } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
-                fun scan(node: Any?) {
+                fun scan(node: Any?, depth: Int = 0) {
+                    if (depth > 12) return
                     when (node) {
                         is JSONObject -> node.keys().asSequence().forEach { k ->
                             val v = node.opt(k)
                             if (v is String && isPlayableUrl(v) && (v.contains(".mp4") || v.contains(".m3u8") || v.contains(".mkv"))) {
                                 found = true
                                 candidates += v
-                            } else scan(v)
+                            } else scan(v, depth + 1)
                         }
-                        is JSONArray -> (0 until node.length()).forEach { scan(node.opt(it)) }
+                        is JSONArray -> (0 until node.length()).forEach { scan(node.opt(it), depth + 1) }
                     }
                 }
                 val before = candidates.size
                 scan(sniff)
                 candidates.drop(before).distinct().forEach { url ->
-                    emit(newVideoLink(url, 0))
+                    emit(newVideoLink(url, 0, label = idLabel))
                 }
                 if (found) break
             }
