@@ -1,8 +1,8 @@
-version = 53
+version = 54
 
 cloudstream {
     language = "id"
-    description = "MovieBox (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]"
+    description = "MovieBox Tasirin - Trending, Hollywood, Horor Indonesia, Anime, Kartun, label [Indonesia]"
     authors = listOf("Rennvol")
 
     /**
