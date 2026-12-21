@@ -112,24 +112,9 @@ class MovieBoxHDProvider : MainAPI() {
 
     override val mainPage = mainPageOf(
         "ranking:4809349160627587984" to "Trending",
-        "list:1" to "Movies",
-        "list:2" to "Series",
-        "ranking:4380734070238626200" to "K-Drama",
-        "ranking:5283462032510044280" to "Indo Drama",
+        "ranking:5307082080063488480" to "Hollywood",
+        "hororindo:Horror" to "Horor Indonesia",
         "ranking:8617025562613270856" to "Anime",
-        "ranking:5307082080063488480" to "Western",
-        "genre:Horror" to "Horror",
-        "genre:Action" to "Action",
-        "genre:Comedy" to "Comedy",
-        "genre:Romance" to "Romance",
-        "genre:Thriller" to "Thriller",
-        "genre:Sci-Fi" to "Sci-Fi",
-        "genre:Crime" to "Crime",
-        "genre:Fantasy" to "Fantasy",
-        "keyword:Marvel" to "Marvel",
-        "keyword:DC" to "DC",
-        "keyword:Disney" to "Disney",
-        "keyword:Pixar" to "Pixar",
     )
 
     // ---------------------------------------------------------------- signing
@@ -398,11 +383,11 @@ class MovieBoxHDProvider : MainAPI() {
         }
         val strictWestern = kind == "ranking" && value == "5307082080063488480"
         val raw = when (kind) {
-            "genre" -> {
+            "genre", "hororindo" -> {
                 val body = JSONObject()
                     .put("page", page).put("perPage", 20)
                     .put("channelId", "1")
-                    .put("classify", "All").put("country", "All")
+                    .put("classify", "All").put("country", if (kind == "hororindo") "Indonesia" else "All")
                     .put("year", "All").put("genre", value).put("sort", "Latest")
                     .toString()
                 subjectsOf(dataOf("/wefeed-mobile-bff/subject-api/list", "POST", body))
