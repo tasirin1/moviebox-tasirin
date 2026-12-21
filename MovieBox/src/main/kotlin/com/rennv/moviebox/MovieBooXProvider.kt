@@ -101,8 +101,8 @@ class MovieBooXProvider : MainAPI() {
             .put("model", MODEL)
             .put("system_language", "en")
             .put("net", "NETWORK_WIFI")
-            .put("region", "IN")
-            .put("timezone", "Asia/Calcutta")
+            .put("region", "ID")
+            .put("timezone", "Asia/Jakarta")
             .put("sp_code", "")
             .toString()
 
@@ -340,7 +340,7 @@ class MovieBooXProvider : MainAPI() {
                 "Origin" to webHost,
                 "Referer" to "$webHost/movies/$detailPath?id=$sid&type=/movie/detail&detailSe=&detailEp=&lang=en",
                 "Accept" to "application/json",
-                "x-client-info" to "{\"timezone\":\"Asia/Calcutta\"}",
+                "x-client-info" to "{\"timezone\":\"Asia/Jakarta\"}",
                 "x-request-lang" to "en",
                 "x-vip-restrict" to "0",
                 "x-no-high-risk-restrict" to "0",
