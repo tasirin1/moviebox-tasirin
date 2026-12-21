@@ -221,6 +221,13 @@ class MovieBooXProvider : MainAPI() {
             lastError = "HTTP ${response.code}: ${(response.body?.string() ?: "").take(200)}"
             if (response.code !in listOf(403, 407, 429, 500, 502, 503, 504)) break
         }
+        if (attempt == 0 && (lastError?.contains("HTTP 401") == true ||
+                lastError?.contains("HTTP 403") == true)) {
+            // Bearer token expired: drop it and re-bootstrap once.
+            bearer = null
+            delay(300)
+            continue
+        }
         if (attempt == 0 && (lastError?.contains("reset", true) == true ||
                 lastError?.contains("closed", true) == true ||
                 lastError?.contains("timeout", true) == true)) {

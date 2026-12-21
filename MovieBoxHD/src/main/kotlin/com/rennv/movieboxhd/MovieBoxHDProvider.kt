@@ -224,7 +224,7 @@ class MovieBoxHDProvider : MainAPI() {
                 }
                 lastError = "HTTP ${response.code}: ${(response.body?.string() ?: "").take(200)}"
                 // 406 = device soft-ban, 441 = token rejected: rotate identity and retry once.
-                if (response.code in listOf(406, 441)) { banHit = true; break }
+                if (response.code in listOf(401, 406, 441)) { banHit = true; break }
                 if (response.code !in listOf(403, 407, 429, 500, 502, 503, 504)) break
             }
             // Stale HTTP/2 stream reset: pause and retry the round once.
