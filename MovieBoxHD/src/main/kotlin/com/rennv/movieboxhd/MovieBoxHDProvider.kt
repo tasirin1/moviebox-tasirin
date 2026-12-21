@@ -115,6 +115,7 @@ class MovieBoxHDProvider : MainAPI() {
         "ranking:5307082080063488480" to "Hollywood",
         "hororindo:Horror" to "Horor Indonesia",
         "ranking:8617025562613270856" to "Anime",
+        "genre:Animation" to "Kartun",
     )
 
     // ---------------------------------------------------------------- signing
