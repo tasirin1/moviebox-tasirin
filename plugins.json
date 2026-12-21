@@ -1,8 +1,8 @@
 [
     {
-        "fileHash": "sha256-15894651a08a18249077c0cc1bf662eba4aff3d47621806ce9205f40c45f35c1",
+        "fileHash": "sha256-f77fe0211f6fbf5fb9a15349cc6e8bf7d30b17298f0da0dc3096ae2de3ccdbd3",
         "apiVersion": 1,
-        "repositoryUrl": "https://github.com/tasirin1/tasirin-moviebox",
+        "repositoryUrl": "https://github.com/tasirin1/moviebox-tasirin",
         "fileSize": 54983,
         "status": 3,
         "language": "id",
@@ -13,16 +13,16 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 39,
+        "version": 40,
         "internalName": "MovieBox",
         "description": "MovieBox (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]",
-        "url": "https://raw.githubusercontent.com/tasirin1/tasirin-moviebox/builds/MovieBox.cs3",
+        "url": "https://raw.githubusercontent.com/tasirin1/moviebox-tasirin/builds/MovieBox.cs3",
         "name": "MovieBox"
     },
     {
-        "fileHash": "sha256-f6aa4eff54d4ac2a9608f1e449511015cf1c0bc4ec5199545b9ba8a1b571731d",
+        "fileHash": "sha256-0ac43f9c9fd3ae0dbba5f9fa55ce1f9e55eb10ca562c2b9930b64c0fb897b66e",
         "apiVersion": 1,
-        "repositoryUrl": "https://github.com/tasirin1/tasirin-moviebox",
+        "repositoryUrl": "https://github.com/tasirin1/moviebox-tasirin",
         "fileSize": 58796,
         "status": 3,
         "language": "id",
@@ -33,10 +33,10 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 47,
+        "version": 48,
         "internalName": "MovieBoxHD",
         "description": "MovieBoxHD (moviebox.ph) - trending, genre, Marvel/DC/Disney/Pixar, label [Indonesia]",
-        "url": "https://raw.githubusercontent.com/tasirin1/tasirin-moviebox/builds/MovieBoxHD.cs3",
+        "url": "https://raw.githubusercontent.com/tasirin1/moviebox-tasirin/builds/MovieBoxHD.cs3",
         "name": "MovieBoxHD"
     }
 ]
