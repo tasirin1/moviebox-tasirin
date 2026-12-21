@@ -216,7 +216,10 @@ class MovieBooXProvider : MainAPI() {
 
             if (response.code == 200) {
                 mainUrl = host
-                return JSONObject(response.body?.string() ?: "{}")
+                val root = JSONObject(response.body?.string() ?: "{}")
+                root.optJSONObject("data")?.optString("token")
+                    ?.takeIf { it.isNotBlank() }?.let { bearer = it }
+                return root
             }
             lastError = "HTTP ${response.code}: ${(response.body?.string() ?: "").take(200)}"
             android.util.Log.w("MovieBox", "request $pathWithQuery -> $lastError")
@@ -503,7 +506,7 @@ class MovieBooXProvider : MainAPI() {
             }
         }
         if (episodes.isEmpty()) {
-            val res = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$id&se=1&ep=1")
+            val res = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$id&se=1&ep=1")
             val list = res?.optJSONArray("list")?.objects() ?: emptyList()
             for (item in list) {
                 val rawEp = item.optInt("episode", item.optInt("ep", 0))
@@ -624,7 +627,7 @@ class MovieBooXProvider : MainAPI() {
             dub.optString("subjectId").takeIf { it.isNotBlank() }?.let { resourceSids += it }
         }
         for (sid in resourceSids) {
-            val list = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$sid&se=$season&ep=$episode")
+            val list = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$sid&se=$season&ep=$episode")
                 ?.optJSONArray("list")?.objects() ?: emptyList()
             android.util.Log.w("MovieBox", "resource sid=$sid list=${list.size} eps=${list.map { it.optInt("episode", -1) }}")
             val wanted = listOf(season * 10000 + episode, season * 100 + episode, episode)

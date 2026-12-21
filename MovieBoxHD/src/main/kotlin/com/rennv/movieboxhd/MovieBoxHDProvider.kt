@@ -220,7 +220,10 @@ class MovieBoxHDProvider : MainAPI() {
 
                 if (response.code == 200) {
                     mainUrl = host
-                    return JSONObject(response.body?.string() ?: "{}")
+                    val root = JSONObject(response.body?.string() ?: "{}")
+                    root.optJSONObject("data")?.optString("token")
+                        ?.takeIf { it.isNotBlank() }?.let { bearer = it }
+                    return root
                 }
                 lastError = "HTTP ${response.code}: ${(response.body?.string() ?: "").take(200)}"
             android.util.Log.w("MovieBox", "request $pathWithQuery -> $lastError")
@@ -513,7 +516,7 @@ class MovieBoxHDProvider : MainAPI() {
         val epTitles = mutableMapOf<String, String>()
         var page = 1
         while (page <= 10) {
-            val res = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$id&se=1&ep=1&page=$page") ?: break
+            val res = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$id&se=1&ep=1&page=$page") ?: break
             res.optJSONArray("list")?.objects()?.forEach { item ->
                 val se = item.optInt("se", 0)
                 val ep = item.optInt("ep", 0)
@@ -551,7 +554,7 @@ class MovieBoxHDProvider : MainAPI() {
             }
         }
         if (episodes.isEmpty()) {
-            val res = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$id&se=1&ep=1")
+            val res = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$id&se=1&ep=1")
             val list = res?.optJSONArray("list")?.objects() ?: emptyList()
             for (item in list) {
                 val rawEp = item.optInt("episode", item.optInt("ep", 0))
@@ -680,7 +683,7 @@ class MovieBoxHDProvider : MainAPI() {
             }
         }
         for (sid in resourceSids) {
-            val list = dataOf("/wefeed-mobile-bff/subject-api/resource?subjectId=$sid&se=$season&ep=$episode")
+            val list = dataOf("/wefeed-mobile-bff/subject-api/resource/v2?subjectId=$sid&se=$season&ep=$episode")
                 ?.optJSONArray("list")?.objects() ?: emptyList()
             val wanted = listOf(season * 10000 + episode, season * 100 + episode, episode)
             val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { if (season == 0 && episode == 0) list else emptyList() }
