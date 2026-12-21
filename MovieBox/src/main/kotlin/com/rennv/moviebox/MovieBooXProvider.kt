@@ -196,6 +196,8 @@ class MovieBooXProvider : MainAPI() {
                 "x-tr-signature" to xTrSignature(method, accept, contentType, url, body, ts),
                 "x-client-info" to CLIENT_INFO,
                 "x-client-status" to "0",
+                "x-play-mode" to "2",
+                "x-client-build" to "1790144723381916466.632cf3fe507b339bc757f117f85b4c4a",
             )
             if (!bootstrap) currentToken()?.let { headers["Authorization"] = "Bearer $it" }
 
