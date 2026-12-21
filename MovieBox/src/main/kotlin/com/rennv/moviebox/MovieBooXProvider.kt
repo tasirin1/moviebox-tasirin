@@ -642,7 +642,7 @@ class MovieBooXProvider : MainAPI() {
         val episode = parts.getOrNull(2)?.toIntOrNull() ?: 0
         var found = false
         val emitted = mutableSetOf<String>()
-        fun emit(link: ExtractorLink) { if (emitted.add(link.url + "|" + link.quality + "|" + link.headers.toString())) callback(link) }
+        fun emit(link: ExtractorLink) { if (emitted.add(link.url + "|" + link.quality + "|" + link.headers.toString() + "|" + link.name)) callback(link) }
 
         suspend fun collectFromPlayInfo(sid: String, se: Int, ep: Int, label: String = "") {
             val play = dataOf("/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$sid&se=$se&ep=$ep") ?: return
@@ -650,9 +650,9 @@ class MovieBooXProvider : MainAPI() {
                 ?: play.optJSONObject("data")?.optJSONArray("streams")?.objects() ?: emptyList()
             streams.forEach { stream ->
                 val link = stream.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
-                val quality = stream.optString("resolutions")
-                    .split(",").firstOrNull()?.trim()?.toIntOrNull() ?: 0
-                emit(newSignedStream(link, quality, stream.optString("signCookie"), label))
+                val qualities = stream.optString("resolutions").split(",")
+                    .mapNotNull { it.trim().toIntOrNull()?.takeIf { q -> q > 0 } }.ifEmpty { listOf(0) }
+                qualities.forEach { quality -> emit(newSignedStream(link, quality, stream.optString("signCookie"), label)) }
                 found = true
                 val streamId = stream.optString("id")
                 if (streamId.isNotBlank()) {
@@ -677,7 +677,7 @@ class MovieBooXProvider : MainAPI() {
             val rawLabel = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -> v.isNotBlank() } } ?: ""
             dubLabels[dsid] = if (Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(rawLabel)) "0 $rawLabel" else rawLabel
         }
-        val idLabel = dubLabels[id]?.takeIf { it.isNotBlank() } ?: "Original Audio"
+        val idLabel = dubLabels[id]?.takeIf { it.isNotBlank() } ?: detail?.optString("lanName")?.takeIf { it.isNotBlank() } ?: "Original Audio"
         val detailPath = detail?.optString("detailUrl").orEmpty().substringAfterLast("/")
         if (season > 0 && episode > 0 && detailPath.isNotBlank()) {
             webPlay(id, season, episode, detailPath)?.optJSONArray("streams")?.objects()?.forEach { stream ->
@@ -783,7 +783,7 @@ class MovieBooXProvider : MainAPI() {
         source = name,
         name = "$name${if (label.isNotBlank()) " [$label]" else ""} ${if (quality > 0) "${quality}p" else "auto"}",
         url = url,
-        type = ExtractorLinkType.VIDEO,
+        type = if (url.contains(".mpd")) ExtractorLinkType.DASH else if (url.contains(".m3u8")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO,
     ) {
         // api6 CDN 429s with Referer; H5 series CDN requires movie-box.co Referer.
         this.quality = if (quality > 0) quality else Qualities.Unknown.value
