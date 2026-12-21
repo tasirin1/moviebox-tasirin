@@ -262,7 +262,15 @@ class MovieBooXProvider : MainAPI() {
     }
 
     private suspend fun currentToken(): String? {
-        bearer?.let { return it }
+        bearer?.let { tok ->
+            val exp = try {
+                val payload = tok.split(".").getOrNull(1) ?: ""
+                val json = String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP))
+                JSONObject(json).optLong("exp", 0)
+            } catch (_: Exception) { 0 }
+            if (exp == 0L || exp * 1000 > System.currentTimeMillis() + 60_000) return tok
+            bearer = null
+        }
         // Visitor login issues the token playback endpoints require;
         // tab-operating alone no longer does.
         try {
@@ -666,6 +674,38 @@ class MovieBooXProvider : MainAPI() {
             if (episode > 0 && !found) collectFromPlayInfo(sid, 0, 0)
         }
 
+        // 4. Fallbacks mirrored from MrXtron: sniff config + gslb host convert.
+        if (!found) {
+            val candidates = mutableListOf<String>()
+            detail?.optJSONArray("resourceDetectors")?.objects()?.forEach { detector ->
+                detector.optJSONArray("resolutionList")?.objects()?.forEach { res ->
+                    res.optString("resourceLink").takeIf { it.startsWith("http") }?.let { candidates += it }
+                }
+            }
+            for (link in candidates.distinct()) {
+                val sniff = try {
+                    dataOf("/wefeed-mobile-bff/sniff/config?linkUrl=" + java.net.URLEncoder.encode(link, "UTF-8"))
+                } catch (_: Exception) { null }
+                fun scan(node: Any?) {
+                    when (node) {
+                        is JSONObject -> node.keys().asSequence().forEach { k ->
+                            val v = node.opt(k)
+                            if (v is String && isPlayableUrl(v) && (v.contains(".mp4") || v.contains(".m3u8") || v.contains(".mkv"))) {
+                                found = true
+                                candidates += v
+                            } else scan(v)
+                        }
+                        is JSONArray -> (0 until node.length()).forEach { scan(node.opt(it)) }
+                    }
+                }
+                val before = candidates.size
+                scan(sniff)
+                candidates.drop(before).distinct().forEach { url ->
+                    callback(newVideoLink(url, 0))
+                }
+                if (found) break
+            }
+        }
         if (!found) android.util.Log.w("MovieBox", "loadLinks no links id=$id se=$season ep=$episode detail=${detail != null}")
         return found
     }
