@@ -334,7 +334,11 @@ class MovieBoxHDProvider : MainAPI() {
 
     private fun JSONObject.toSearchResponse(onlyType: TvType? = null, filterContent: Boolean = true, strictWestern: Boolean = false): SearchResponse? {
         val id = optString("subjectId").takeIf { it.isNotBlank() } ?: return null
-        val title = optString("title").ifBlank { optString("name") }.trim().takeIf { it.isNotBlank() } ?: return null
+        val rawTitle = optString("title").ifBlank { optString("name") }.trim().takeIf { it.isNotBlank() } ?: return null
+        // Dub variant marker beside the original title, e.g. "Title [Indonesia]".
+        val lan = (optString("lanName") + " " + optString("language") + " " + optString("lan")).lowercase()
+        val title = if (("indo" in lan || "indonesia" in rawTitle.lowercase()) &&
+            "[indonesia]" !in rawTitle.lowercase()) "$rawTitle [Indonesia]" else rawTitle
         if (filterContent && !allowedContent(strictWestern)) return null
         val type = if (optInt("subjectType", 1) in listOf(2, 7)) TvType.TvSeries else TvType.Movie
         if (onlyType != null && type != onlyType) return null
