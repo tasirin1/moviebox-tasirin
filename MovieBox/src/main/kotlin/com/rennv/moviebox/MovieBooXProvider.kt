@@ -729,7 +729,7 @@ class MovieBooXProvider : MainAPI() {
             chosen.forEach { item ->
                 val link = item.optString("resourceLink").takeIf { isPlayableUrl(it) }
                     ?: item.optString("url").takeIf { isPlayableUrl(it) } ?: return@forEach
-                emit(newVideoLink(link, item.optInt("resolution", 0), label = dubLabels[sid].orEmpty()))
+                emit(newVideoLink(link, item.optInt("resolution", 0), label = dubLabels[sid]?.takeIf { it.isNotBlank() } ?: idLabel))
                 found = true
                 item.optJSONArray("extCaptions")?.objects()?.forEach { captionCallback(it, subtitleCallback) }
             }
@@ -737,8 +737,8 @@ class MovieBooXProvider : MainAPI() {
 
         // 3. Signed streams (dubs/lang variants included).
         for (sid in resourceSids) {
-            collectFromPlayInfo(sid, season, episode, dubLabels[sid].orEmpty())
-            if (episode > 0 && !found) collectFromPlayInfo(sid, 0, 0, dubLabels[sid].orEmpty())
+            collectFromPlayInfo(sid, season, episode, dubLabels[sid]?.takeIf { it.isNotBlank() } ?: idLabel)
+            if (episode > 0 && !found) collectFromPlayInfo(sid, 0, 0, dubLabels[sid]?.takeIf { it.isNotBlank() } ?: idLabel)
         }
 
         // 4. Fallbacks mirrored from MrXtron: sniff config + gslb host convert.
