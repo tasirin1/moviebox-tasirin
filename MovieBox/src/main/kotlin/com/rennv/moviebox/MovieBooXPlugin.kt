@@ -24,7 +24,7 @@ class MovieBooXPlugin : Plugin() {
         val labels = sorted.map { it.second }.toTypedArray()
         val checked = sorted.map { it.first !in hidden }.toBooleanArray()
         AlertDialog.Builder(context)
-            .setTitle("Kategori MovieBox Tasirin")
+            .setTitle("Kategori MovieBox ID")
             .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
                 if (isChecked) hidden.remove(sorted[which].first) else hidden.add(sorted[which].first)
             }

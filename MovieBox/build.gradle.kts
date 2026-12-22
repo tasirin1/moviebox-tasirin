@@ -1,8 +1,8 @@
-version = 73
+version = 74
 
 cloudstream {
     language = "id"
-    description = "MovieBox Tasirin - Trending, Hollywood, Horor Indonesia, Anime, Kartun, label [Indonesia]"
+    description = "MovieBox ID - Trending, Hollywood, Horor Indonesia, Anime, Kartun, label [Indonesia]"
     authors = listOf("Tasirin")
 
     /**

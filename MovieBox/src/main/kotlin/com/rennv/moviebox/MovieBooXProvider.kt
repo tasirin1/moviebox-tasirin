@@ -138,7 +138,7 @@ class MovieBooXProvider : MainAPI() {
         val DEFAULT_HIDDEN = SECTIONS.drop(5).map { it.first }.toSet()
     }
 
-    override var name = "MovieBox Tasirin"
+    override var name = "MovieBox ID"
     override var mainUrl = HOSTS[0]
     override var lang = "id"
     override val hasMainPage = true

@@ -1,6 +1,6 @@
 {
   "name": "Tasirin MovieBox Repo",
-  "description": "MovieBox Tasirin - Trending, Hollywood, Horor Indonesia, Anime, Kartun",
+  "description": "MovieBox ID - Trending, Hollywood, Horor Indonesia, Anime, Kartun",
   "manifestVersion": 1,
   "pluginLists": [
     "https://raw.githubusercontent.com/tasirin1/moviebox-tasirin/builds/plugins.json"
