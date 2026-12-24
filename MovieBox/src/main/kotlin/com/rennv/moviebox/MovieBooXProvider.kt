@@ -62,10 +62,12 @@ class MovieBooXProvider : MainAPI() {
             "https://netnaija.film",
             "https://themoviebox.org",
             "https://123movienow.cc",
+            "https://themoviebox.xyz",
         )
         private val HOSTS = listOf(
             "https://apig.inmoviebox.com",
             "https://apii.inmoviebox.com",
+            "https://api.inmoviebox.com",
             "https://api7.aoneroom.com",
             "https://api6.aoneroom.com",
             "https://api5.aoneroom.com",
