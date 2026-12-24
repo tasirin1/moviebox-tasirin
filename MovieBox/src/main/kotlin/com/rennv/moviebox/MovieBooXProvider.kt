@@ -269,6 +269,11 @@ class MovieBooXProvider : MainAPI() {
                     lastError = "non-JSON from $host"
                     continue
                 }
+                val apiCode = root.optInt("code", 0)
+                if (apiCode != 0 && root.optJSONObject("data") == null && !bootstrap) {
+                    lastError = "api code $apiCode from $host"
+                    continue
+                }
                 mainUrl = host
                 root.optJSONObject("data")?.optString("token")
                     ?.takeIf { it.isNotBlank() }?.let { bearer = it }
