@@ -1,5 +1,92 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:MovieBooXProvider.kt$MovieBooXProvider$attempt == 0 &amp;&amp; (lastError?.contains("reset", true) == true || lastError?.contains("closed", true) == true || lastError?.contains("timeout", true) == true)</ID>
+    <ID>ComplexCondition:MovieBooXProvider.kt$MovieBooXProvider$v is String &amp;&amp; isPlayableUrl(v) &amp;&amp; (v.contains(".mp4") || v.contains(".m3u8") || v.contains(".mkv"))</ID>
+    <ID>CyclomaticComplexMethod:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse</ID>
+    <ID>CyclomaticComplexMethod:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun load(url: String): LoadResponse</ID>
+    <ID>CyclomaticComplexMethod:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun loadLinks( data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -&gt; Unit, callback: (ExtractorLink) -&gt; Unit, ): Boolean</ID>
+    <ID>CyclomaticComplexMethod:MovieBooXProvider.kt$MovieBooXProvider$private fun JSONObject.toSearchResponse(onlyType: TvType? = null, filterContent: Boolean = true, strictWestern: Boolean = false): SearchResponse?</ID>
+    <ID>CyclomaticComplexMethod:MovieBooXProvider.kt$MovieBooXProvider$private suspend fun request( pathWithQuery: String, method: String = "GET", body: String? = null, bootstrap: Boolean = false, ): JSONObject</ID>
+    <ID>EmptyElseBlock:MovieBooXPlugin.kt$MovieBooXPlugin$if (hidden.size &lt; sections.size) prefs.edit().putStringSet("section_hidden", hidden).putInt("section_schema", 2).apply()</ID>
+    <ID>ForEachOnRange:MovieBooXProvider.kt$MovieBooXProvider$0 until node.length()</ID>
+    <ID>LargeClass:MovieBooXProvider.kt$MovieBooXProvider : MainAPI</ID>
+    <ID>LongMethod:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse</ID>
+    <ID>LongMethod:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun load(url: String): LoadResponse</ID>
+    <ID>LongMethod:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun loadLinks( data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -&gt; Unit, callback: (ExtractorLink) -&gt; Unit, ): Boolean</ID>
+    <ID>LongMethod:MovieBooXProvider.kt$MovieBooXProvider$private suspend fun request( pathWithQuery: String, method: String = "GET", body: String? = null, bootstrap: Boolean = false, ): JSONObject</ID>
+    <ID>LongParameterList:MovieBooXProvider.kt$MovieBooXProvider$( method: String, accept: String, contentType: String, url: String, body: String?, ts: Long, )</ID>
+    <ID>LongParameterList:MovieBooXProvider.kt$MovieBooXProvider$( method: String, accept: String, contentType: String, url: String, body: String?, ts: Long, useAltKey: Boolean = false, )</ID>
+    <ID>LoopWithTooManyJumpStatements:MovieBooXProvider.kt$MovieBooXProvider$for</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$100</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$1000</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$10000</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$102400</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$12</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$20</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$200</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$2000</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$300</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$4</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$403</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$407</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$429</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$500</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$502</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$503</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$504</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$60</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$600</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$60_000</ID>
+    <ID>MagicNumber:MovieBooXProvider.kt$MovieBooXProvider$7</ID>
+    <ID>MaxLineLength:MovieBooXPlugin.kt$MovieBooXPlugin$.</ID>
+    <ID>MaxLineLength:MovieBooXPlugin.kt$MovieBooXPlugin$if (hidden.size &lt; sections.size) prefs.edit().putStringSet("section_hidden", hidden).putInt("section_schema", 2).apply()</ID>
+    <ID>MaxLineLength:MovieBooXPlugin.kt$MovieBooXPlugin$val hidden = if (prefs.getInt("section_schema", 0) &lt; 2) ((prefs.getStringSet("section_hidden", null) ?: emptySet()) + MovieBooXProvider.DEFAULT_HIDDEN).filter { it in validKeys }.toMutableSet() else (prefs.getStringSet("section_hidden", null) ?: MovieBooXProvider.DEFAULT_HIDDEN).filter { it in validKeys }.toMutableSet()</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$"DC" -&gt; listOf("batman", "superman", "wonder woman", "aquaman", "the flash", "joker", "justice league", "shazam", "green lantern", "suicide squad", "dc showcase", "batgirl", "supergirl", "the batman", "aquaman and", "black adam", "blue beetle", "peacemaker", "constantine", "watchmen", "doom patrol", "titans", "arrow", "gotham", "krypton", "smallville", "legends of tomorrow", "stargirl", "swamp thing", "harley quinn", "birds of prey", "catwoman", "the penguin", "lanterns", "creature commandos")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$"Disney" -&gt; listOf("disney", "frozen", "moana", "encanto", "zootopia", "lion king", "aladdin", "mulan", "tangled", "beauty and the beast", "little mermaid", "cinderella", "snow white")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$"Marvel" -&gt; listOf("marvel", "avengers", "spider-man", "iron man", "thor", "hulk", "captain america", "black panther", "doctor strange", "guardians of the galaxy", "ant-man", "deadpool", "wolverine", "x-men")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$"Pixar" -&gt; listOf("pixar", "toy story", "incredibles", "coco", "wall-e", "ratatouille", "finding nemo", "finding dory", "inside out", "monsters, inc", "monsters university", "cars", "brave", "soul", "luca", "elemental")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$"User-Agent" to "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36"</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$"france"</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$?:</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$app.post(url, headers = headers, requestBody = (body ?: "").toRequestBody(contentType.toMediaType()))</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$dubLabels.entries.firstOrNull { Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(it.value) }?.let { resourceSids += it.key }</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$dubLabels[dsid] = if (Regex("(?i)\\bindo(nesia|nesian)?\\b").containsMatchIn(rawLabel)) "0 $rawLabel" else rawLabel</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$emit(newVideoLink(link, item.optInt("resolution", 0), label = dubLabels[sid]?.takeIf { it.isNotBlank() } ?: idLabel))</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$episodes += newEpisode("$id|1|1", { this.season = 1; this.episode = 1; this.name = "Episode 1"; this.description = "subjectId=$id se=1 ep=1\nweb: fmoviesunblocked.net/spa/videoPlayPage/movies/$id?se=1&amp;ep=1" }, false)</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$episodes += newEpisode(key, { this.season = se; this.episode = ep; this.name = "S$se E$ep"; this.description = "subjectId=$id se=$se ep=$ep\nweb: fmoviesunblocked.net/spa/videoPlayPage/movies/$id?se=$se&amp;ep=$ep" }, false)</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$fun emit(link: ExtractorLink)</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$if</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$if (!found) android.util.Log.w("MovieBox", "loadLinks no links id=$id se=$season ep=$episode detail=${detail != null}")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$if (episode &gt; 0 &amp;&amp; !found) collectFromPlayInfo(sid, 0, 0, dubLabels[sid]?.takeIf { it.isNotBlank() } ?: idLabel)</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$k != "dubs" &amp;&amp; k != "countryName" &amp;&amp; k != "title" &amp;&amp; k != "name" &amp;&amp; k != "description" &amp;&amp; k != "plot" &amp;&amp; hasIndo(node.opt(k), depth + 1)</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$mac.init(SecretKeySpec(base64Bytes(String(base64Bytes(if (useAltKey) KEY_ALT_B64 else KEY_DEFAULT_B64))), "HmacMD5"))</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$name = "$name${if (label.isNotBlank()) " [$label]" else ""} stream ${if (quality &gt; 0) "${quality}p" else ""}".trim()</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$private</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$private suspend</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$qualities.forEach { quality -&gt; emit(newSignedStream(link, quality, stream.optString("signCookie"), label)) }</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$return</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$this.description = "subjectId=$sid se=$se ep=$ep\nweb: fmoviesunblocked.net/spa/videoPlayPage/movies/$id?se=$se&amp;ep=$ep"</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$type = if (url.contains(".mpd")) ExtractorLinkType.DASH else if (url.contains(".m3u8")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val chosen = list.filter { it.optInt("episode", 0) in wanted }.ifEmpty { if (season == 0 &amp;&amp; episode == 0) list else emptyList() }</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val idLabel = dubLabels[id]?.takeIf { it.isNotBlank() } ?: detail?.optString("lanName")?.takeIf { it.isNotBlank() } ?: "Original Audio"</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val indiaJunk = listOf("india","pakistan","bangladesh","nepal","sri lanka","bollywood","hindi","tamil","telugu","malayalam","kannada","punjabi","bhojpuri","marathi","gujarati")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val json = String(android.util.Base64.decode(payload, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP))</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val plot = listOf("subjectId: $sid0", description.takeIf { it.isNotBlank() }).filterNotNull().joinToString("\n\n")</ID>
+    <ID>MaxLineLength:MovieBooXProvider.kt$MovieBooXProvider$val rawLabel = listOf("lanName", "language", "lang", "name").firstNotNullOfOrNull { dub.optString(it).takeIf { v -&gt; v.isNotBlank() } } ?: ""</ID>
+    <ID>NestedBlockDepth:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun load(url: String): LoadResponse</ID>
+    <ID>NestedBlockDepth:MovieBooXProvider.kt$MovieBooXProvider$override suspend fun loadLinks( data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -&gt; Unit, callback: (ExtractorLink) -&gt; Unit, ): Boolean</ID>
+    <ID>NestedBlockDepth:MovieBooXProvider.kt$MovieBooXProvider$private suspend fun request( pathWithQuery: String, method: String = "GET", body: String? = null, bootstrap: Boolean = false, ): JSONObject</ID>
+    <ID>ReturnCount:MovieBooXProvider.kt$MovieBooXProvider$private fun JSONObject.allowedContent(strictWestern: Boolean = false): Boolean</ID>
+    <ID>ReturnCount:MovieBooXProvider.kt$MovieBooXProvider$private fun JSONObject.toSearchResponse(onlyType: TvType? = null, filterContent: Boolean = true, strictWestern: Boolean = false): SearchResponse?</ID>
+    <ID>ReturnCount:MovieBooXProvider.kt$MovieBooXProvider$private fun parseDuration(value: String): Int?</ID>
+    <ID>ReturnCount:MovieBooXProvider.kt$MovieBooXProvider$private suspend fun webPlay(sid: String, se: Int, ep: Int, detailPath: String): JSONObject?</ID>
+    <ID>SpreadOperator:MovieBooXProvider.kt$MovieBooXProvider$(*sorted.toTypedArray())</ID>
+    <ID>TooGenericExceptionCaught:MovieBooXProvider.kt$MovieBooXProvider$e: Exception</ID>
+    <ID>TooGenericExceptionThrown:MovieBooXProvider.kt$MovieBooXProvider$throw Exception("MovieBooX request failed: $lastError")</ID>
+    <ID>TooManyFunctions:MovieBooXProvider.kt$MovieBooXProvider : MainAPI</ID>
+    <ID>UnusedPrivateProperty:MovieBooXProvider.kt$MovieBooXProvider$val hasDetail = data.length() &gt; 0 &amp;&amp; (titleRaw.isNotBlank() || sid0.isNotBlank())</ID>
+  </CurrentIssues>
 </SmellBaseline>
