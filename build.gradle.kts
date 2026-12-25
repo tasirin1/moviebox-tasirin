@@ -89,3 +89,55 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// Gerbang audit statis Kotlin di CI (tugas :detekt, workflow
+// .github/workflows/detekt.yml). detekt 1.23.8 adalah rilis stabil
+// terakhir jalur 1.x (2.0 masih alpha), tetapi plugin Gradle-nya
+// dibangun untuk Kotlin 2.0.21 sedangkan repo ini memakai Kotlin
+// 2.3.0 — memasang plugin berisiko merusak konfigurasi build plugin.
+// Karena itu detekt dijalankan sebagai CLI mandiri (versi, aturan,
+// config, dan baseline yang sama) lewat JavaExec; tidak ada plugin
+// yang diterapkan dan perilaku plugin/build tidak berubah.
+// Cakupan: sumber Kotlin MovieBox plus skrip build .kts.
+val detektCli = configurations.create("detektCli") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+dependencies {
+    detektCli("io.gitlab.arturbosch.detekt:detekt-cli:1.23.8")
+}
+
+val detektArgs = listOf(
+    "--input", listOf(
+        "MovieBox/src/main/kotlin",
+        "build.gradle.kts",
+        "settings.gradle.kts",
+        "MovieBox/build.gradle.kts"
+    ).joinToString(","),
+    "--config", "config/detekt/detekt.yml",
+    "--build-upon-default-config",
+    // Temuan lama tercatat di baseline; temuan BARU menggagalkan CI.
+    "--baseline", "config/detekt/baseline.xml",
+    "--excludes", "**/build/**",
+    "--jvm-target", "11",
+    "--report", "txt:build/reports/detekt/detekt.txt",
+    "--report", "xml:build/reports/detekt/detekt.xml",
+    "--report", "html:build/reports/detekt/detekt.html"
+)
+
+tasks.register<JavaExec>("detekt") {
+    group = "verification"
+    description = "Audit statis Kotlin (detekt 1.23.8); temuan baru di luar baseline menggagalkan CI."
+    classpath = detektCli
+    mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
+    args(detektArgs)
+}
+
+tasks.register<JavaExec>("detektBaseline") {
+    group = "verification"
+    description = "Membuat ulang config/detekt/baseline.xml dari temuan detekt saat ini."
+    classpath = detektCli
+    mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
+    args(detektArgs + "--create-baseline")
+}
